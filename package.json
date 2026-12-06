@@ -1,0 +1,54 @@
+{
+  "name": "bianyao-otc-conflict-radar",
+  "version": "1.0.0",
+  "description": "BianYao (辨药) — Zero-dependency Interactive Household OTC Medication Overlap, Hidden Ingredient & APAP Dose Conflict Radar + Web Component SDK",
+  "type": "module",
+  "main": "./src/lib/index.js",
+  "module": "./src/lib/index.js",
+  "types": "./src/lib/index.d.ts",
+  "exports": {
+    ".": {
+      "types": "./src/lib/index.d.ts",
+      "default": "./src/lib/index.js"
+    },
+    "./data": "./src/data/index.js",
+    "./data.json": "./data/otc-conflict-radar.json"
+  },
+  "files": [
+    "index.html",
+    "src/",
+    "data/",
+    "examples/",
+    "README.md",
+    "LICENSE"
+  ],
+  "scripts": {
+    "dev": "node scripts/dev-server.mjs",
+    "start": "node scripts/dev-server.mjs",
+    "build:data": "node scripts/build-data.mjs",
+    "check": "node scripts/check-integrity.mjs",
+    "test": "node --test tests/radar.test.mjs"
+  },
+  "keywords": [
+    "otc",
+    "medication-safety",
+    "acetaminophen",
+    "apap",
+    "drug-interactions",
+    "tcm",
+    "toxicology",
+    "pharmacy",
+    "bipartite-graph",
+    "web-components"
+  ],
+  "author": "aicuc",
+  "license": "MIT",
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/aicuc/otc-conflict-radar.git"
+  },
+  "homepage": "https://aicuc.github.io/otc-conflict-radar/",
+  "engines": {
+    "node": ">=18.0.0"
+  }
+}

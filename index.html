@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="zh-CN" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>辨药 (BianYao) · 家庭药箱「混吃冲突 &amp; 中成药隐形西药」视觉化雷达</title>
+  <meta name="description" content="BianYao — Interactive Household OTC Medication Overlap, Hidden Ingredient &amp; APAP Dose Conflict Radar. 零依赖开源家庭常备药混吃冲突、对乙酰氨基酚肝脏负荷与中成药隐形西药透视雷达。" />
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ccircle cx='50' cy='14' r='7' fill='%23dc2626'/%3E%3Ctext x='30' y='42' font-size='26' font-weight='800' fill='%23ffffff' text-anchor='middle' font-family='sans-serif'%3E%E8%BE%A8%3C/text%3E%3C/svg%3E" />
+  <link rel="stylesheet" href="./src/styles/main.css" />
+</head>
+<body>
+  <div class="app-shell">
+    <!-- Top Swiss Clinical Command Bar -->
+    <header class="topbar">
+      <div class="brand-group">
+        <div class="brand-seal" aria-hidden="true">辨</div>
+        <div class="brand-titles">
+          <h1>辨药 BianYao <span class="brand-sub-cn">· 家庭药箱「混吃冲突 &amp; 中成药隐形西药」视觉化雷达</span></h1>
+          <p>Interactive Household OTC Medication Overlap, Hidden Ingredient &amp; APAP Dose Conflict Radar</p>
+        </div>
+      </div>
+
+      <div class="topbar-controls">
+        <div class="pop-switcher" role="group" aria-label="特殊人群剂量基准切换">
+          <button type="button" class="pop-btn is-active" data-pop="adult">成人标准</button>
+          <button type="button" class="pop-btn" data-pop="liver_sensitive">饮酒史/肝功弱</button>
+          <button type="button" class="pop-btn" data-pop="child">儿童体重估算</button>
+        </div>
+
+        <label class="child-weight-box" id="childWeightControl" hidden>
+          <span id="childWeightLabel">20kg</span>
+          <input type="range" id="childWeightInput" min="8" max="45" step="1" value="20" aria-label="儿童体重公斤数" />
+        </label>
+
+        <button type="button" class="action-btn btn-poster" id="posterToggleBtn" title="根据收藏的常备药生成高清警示卡">
+          🏷️ 我家药箱警示贴
+        </button>
+
+        <button type="button" class="action-btn btn-quiz" id="quizToggleBtn" title="家庭高频混吃避坑测验">
+          💊 用药避坑测验
+        </button>
+
+        <button type="button" class="action-btn btn-night" id="nightModeBtn" title="凌晨3点发烧喂药低蓝光护眼模式">
+          🌙 夜间发烧护眼
+        </button>
+      </div>
+    </header>
+
+    <!-- Main 3-Column Swiss Clinical Grid -->
+    <main class="workspace-grid">
+      <!-- LEFT: Household Medicine Cabinet -->
+      <aside class="panel-col col-cabinet" aria-label="家庭常备药箱目录">
+        <div class="cabinet-header">
+          <div class="section-kicker">
+            <span>🗄️ 家庭药箱检索 (点选入盘 · ☆收藏常备)</span>
+            <span class="count-pill" id="cabinetCountPill">66 款</span>
+          </div>
+          <div class="search-wrap">
+            <input
+              type="search"
+              id="cabinetSearch"
+              class="search-input"
+              placeholder="搜药名/拼音/成分：如 999、头孢、扑尔敏、西柚…"
+              autocomplete="off"
+            />
+            <button type="button" class="search-clear" id="searchClearBtn" hidden aria-label="清空搜索">×</button>
+          </div>
+          <div class="category-pills" id="categoryPills" role="tablist" aria-label="药品分类筛选"></div>
+        </div>
+
+        <div class="cabinet-list" id="cabinetList"></div>
+      </aside>
+
+      <!-- CENTER: Hot-Search Presets + Active Tray + Bipartite Molecule Radar + 4 Safety Gauges -->
+      <section class="panel-col col-center" aria-label="双部药理冲突雷达与剂量仪表">
+        <div class="presets-bar" id="presetsBar" aria-label="热搜高频踩雷组合"></div>
+
+        <div class="active-tray-bar">
+          <div class="tray-items-wrap" id="activeTrayItems" aria-live="polite"></div>
+          <div class="tray-tools">
+            <button type="button" class="mini-tool-btn is-xray-on" id="xrayToggleBtn" title="在雷达节点直接剥开中成药与复方西药底牌">
+              🔬 隐形西药透视: 开
+            </button>
+            <button type="button" class="mini-tool-btn" id="bookmarkTrayBtn" title="将当前核查盘内药品一键加入我家常备药箱">
+              ⭐ 存入我家药箱
+            </button>
+            <button type="button" class="mini-tool-btn" id="clearTrayBtn">清空</button>
+          </div>
+        </div>
+
+        <div class="radar-host-wrap" id="radarStageHost"></div>
+
+        <div class="gauges-deck" id="gaugesDeck" aria-label="四维实时毒理安全负荷槽"></div>
+      </section>
+
+      <!-- RIGHT: Clinical Conflict Breakdown & Safe Action Dossier -->
+      <aside class="panel-col col-dossier" aria-label="临床冲突拆解与安全行动方案">
+        <div class="triage-banner" id="triageBanner"></div>
+        <div class="dossier-scroll" id="dossierScroll"></div>
+      </aside>
+    </main>
+  </div>
+
+  <!-- MODAL 1: Family Medicine Cabinet Warning Poster Generator -->
+  <div class="modal-backdrop" id="posterModal" hidden role="dialog" aria-modal="true" aria-labelledby="posterModalTitle">
+    <div class="modal-dialog">
+      <div class="modal-header">
+        <h2 id="posterModalTitle">🏷️ 一键生成「我家药箱混吃警示贴」 (可存手机发家族群 / 打印贴药箱盖)</h2>
+        <button type="button" class="modal-close" data-close-modal="posterModal" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body">
+        <div class="poster-toolbar">
+          <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
+            <label for="posterFamilyInput" style="font-size:12px;font-weight:700;">海报标题：</label>
+            <input type="text" id="posterFamilyInput" value="爸妈常备药箱" maxlength="16" />
+            <span style="font-size:11.5px;color:var(--by-muted);" id="posterCabinetStat">基于收藏的常备药自动定制</span>
+          </div>
+          <div style="display:flex;gap:8px;flex-wrap:wrap;">
+            <button type="button" class="action-btn btn-poster" id="downloadPosterPngBtn">📥 下载高清 PNG (存手机相册)</button>
+            <button type="button" class="action-btn" id="downloadPosterSvgBtn">📄 下载矢量 SVG (A4打印)</button>
+          </div>
+        </div>
+        <div class="poster-preview-frame" id="posterPreviewHost"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL 2: Medication Safety Scenario Quiz -->
+  <div class="modal-backdrop" id="quizModal" hidden role="dialog" aria-modal="true" aria-labelledby="quizModalTitle">
+    <div class="modal-dialog" style="width:min(640px, 95vw);">
+      <div class="modal-header">
+        <h2 id="quizModalTitle">💊 家庭高频「混吃避坑」实战测验</h2>
+        <button type="button" class="modal-close" data-close-modal="quizModal" aria-label="关闭">×</button>
+      </div>
+      <div class="modal-body" id="quizModalBody"></div>
+    </div>
+  </div>
+
+  <script type="module" src="./src/app.js"></script>
+</body>
+</html>

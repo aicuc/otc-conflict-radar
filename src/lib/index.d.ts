@@ -4,6 +4,7 @@
 
 export type SeverityLevel = 'safe' | 'moderate' | 'high' | 'critical';
 export type PopulationType = 'adult' | 'liver_sensitive' | 'child';
+export type SupportedLanguage = 'zh' | 'en';
 
 export interface MedicationIngredient {
   moleculeId: string;
@@ -15,7 +16,9 @@ export interface MedicationIngredient {
 export interface MedicationItem {
   id: string;
   name: string;
+  nameEn: string;
   genericName: string;
+  genericNameEn: string;
   category: string;
   dosageForm: string;
   otcBadge: string;
@@ -58,6 +61,7 @@ export interface EvaluateTrayOptions {
   population?: PopulationType;
   childWeightKg?: number;
   dosesById?: Record<string, number>;
+  lang?: SupportedLanguage;
 }
 
 export interface ApapGaugeResult {

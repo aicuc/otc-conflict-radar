@@ -66,6 +66,7 @@
       <button type="button" data-preset="apap-liver-crisis">场景1：感冒药混吃 APAP 肝损</button>
       <button type="button" data-preset="disulfiram-huoxiang">场景2：头孢 + 藿香正气水休克</button>
       <button type="button" data-preset="grapefruit-statin-ccb">场景3：他汀降压药 + 西柚汁</button>
+      <button type="button" id="toggleEmbedLang">🌐 切换 EN / 中文</button>
       <button type="button" id="toggleEmbedTheme">🌙 切换夜间护眼模式</button>
     </div>
 
@@ -113,6 +114,11 @@
     document.getElementById('toggleEmbedTheme').addEventListener('click', () => {
       const next = radarEl.getAttribute('theme') === 'night' ? 'light' : 'night';
       radarEl.setAttribute('theme', next);
+    });
+
+    document.getElementById('toggleEmbedLang').addEventListener('click', () => {
+      const next = radarEl.getAttribute('lang') === 'en' ? 'zh' : 'en';
+      radarEl.setAttribute('lang', next);
     });
   </script>
 </body>

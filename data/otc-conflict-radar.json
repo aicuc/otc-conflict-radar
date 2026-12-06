@@ -2,13 +2,13 @@
   "meta": {
     "name": "bianyao-otc-conflict-radar",
     "title": "辨药 (BianYao) · 家庭药箱混吃冲突与中成药隐形西药视觉化雷达数据集",
-    "schemaVersion": "1.0.0",
+    "schemaVersion": "1.1.0",
     "license": "MIT",
     "disclaimer": "Educational reference compiled from public NMPA package inserts and clinical pharmacology consensus; not clinical prescription advice.",
     "counts": {
       "categories": 7,
       "molecules": 33,
-      "medications": 66,
+      "medications": 70,
       "conflictRules": 20,
       "tragedyPresets": 8,
       "quizQuestions": 8
@@ -542,7 +542,9 @@
           "unit": "份",
           "label": "野菊花/三叉苦等草本"
         }
-      ]
+      ],
+      "nameEn": "999 Ganmaoling Granules (TCM + APAP)",
+      "genericNameEn": "Herbal Cold Granules w/ Hidden Acetaminophen 200mg"
     },
     {
       "id": "vc-yinqiao",
@@ -594,7 +596,9 @@
           "unit": "份",
           "label": "银翘解毒草本"
         }
-      ]
+      ],
+      "nameEn": "VC Yinqiao Tablets (Herbal + APAP)",
+      "genericNameEn": "Vitamin C & Honeysuckle Tabs w/ Hidden APAP"
     },
     {
       "id": "ganmaoqing",
@@ -639,7 +643,9 @@
           "unit": "份",
           "label": "板蓝根/穿心莲草本"
         }
-      ]
+      ],
+      "nameEn": "Ganmaoqing Tablets (Herbal + 3 Drugs)",
+      "genericNameEn": "Isatis Root Compound w/ APAP & Chlorpheniramine"
     },
     {
       "id": "biyankang",
@@ -678,7 +684,9 @@
           "unit": "份",
           "label": "麻黄提取物(升压通鼻)"
         }
-      ]
+      ],
+      "nameEn": "Biyankang Rhinitis Tabs (Herbal + H1)",
+      "genericNameEn": "Herbal Sinus Tablets w/ Chlorpheniramine 4mg"
     },
     {
       "id": "xin-daqingye",
@@ -728,7 +736,9 @@
           "unit": "份",
           "label": "大青叶/金银花草本"
         }
-      ]
+      ],
+      "nameEn": "Xin Fufang Daqingye (Herbal + Barbiturate)",
+      "genericNameEn": "Folium Isatidis Compound w/ Amobarbital & NSAID"
     },
     {
       "id": "zhongganling",
@@ -772,7 +782,9 @@
           "unit": "份",
           "label": "葛根/青蒿/板蓝根草本"
         }
-      ]
+      ],
+      "nameEn": "Zhongganling Tablets (Herbal + Metamizole)",
+      "genericNameEn": "Compound Cold Tabs w/ Metamizole & Chlorpheniramine"
     },
     {
       "id": "xiaokewan",
@@ -806,7 +818,9 @@
           "unit": "mg",
           "label": "格列本脲(强效磺脲西药) 2.5mg/10丸"
         }
-      ]
+      ],
+      "nameEn": "Xiaokewan Pills (TCM + Glibenclamide)",
+      "genericNameEn": "Herbal Diabetes Pills w/ Glibenclamide 2.5mg"
     },
     {
       "id": "zhenju-jiangya",
@@ -839,7 +853,9 @@
           "unit": "mg",
           "label": "可乐定0.03mg + 氢氯噻嗪5mg"
         }
-      ]
+      ],
+      "nameEn": "Zhenju Jiangya Tabs (TCM + Clonidine/HCTZ)",
+      "genericNameEn": "Pearl & Chrysanthemum BP Tabs w/ Clonidine + HCTZ"
     },
     {
       "id": "fufang-gancao",
@@ -878,7 +894,9 @@
           "unit": "份",
           "label": "高含量甘草浸膏粉"
         }
-      ]
+      ],
+      "nameEn": "Compound Licorice Tabs (Opium + Licorice)",
+      "genericNameEn": "Compound Liquorice Tablets w/ Opium Powder"
     },
     {
       "id": "jingzhi-yinqiao",
@@ -922,7 +940,9 @@
           "unit": "份",
           "label": "银翘草本提取物"
         }
-      ]
+      ],
+      "nameEn": "Refined Yinqiao Detox Tabs (w/ APAP)",
+      "genericNameEn": "Jingzhi Yinqiao Jiedu Tablets (APAP 176mg)"
     },
     {
       "id": "tylenol-cold",
@@ -973,7 +993,9 @@
           "unit": "mg",
           "label": "马来酸氯苯那敏 2mg/片"
         }
-      ]
+      ],
+      "nameEn": "Tylenol Cold Multi-Symptom (泰诺)",
+      "genericNameEn": "APAP 325mg + Pseudoephedrine + DXM + Chlorpheniramine"
     },
     {
       "id": "baijiahei",
@@ -1024,7 +1046,9 @@
           "unit": "mg",
           "label": "盐酸苯海拉明 25mg(夜片)"
         }
-      ]
+      ],
+      "nameEn": "Baijiahei Day/Night Cold Tabs (白加黑)",
+      "genericNameEn": "APAP 325mg + Pseudoephedrine + DXM + Diphenhydramine (Night)"
     },
     {
       "id": "bufferin-dn",
@@ -1074,7 +1098,9 @@
           "unit": "mg",
           "label": "盐酸苯海拉明 25mg(夜片)"
         }
-      ]
+      ],
+      "nameEn": "Bufferin Day & Night Cold (日夜百服咛)",
+      "genericNameEn": "High-APAP 500mg + Pseudoephedrine + DXM + Diphenhydramine"
     },
     {
       "id": "contac-red",
@@ -1123,7 +1149,9 @@
           "unit": "mg",
           "label": "马来酸氯苯那敏 2mg/片"
         }
-      ]
+      ],
+      "nameEn": "Contac Severe Cold Red Box (新康泰克红装)",
+      "genericNameEn": "APAP 500mg + Pseudoephedrine 30mg + DXM + Chlorpheniramine"
     },
     {
       "id": "contac-blue",
@@ -1161,7 +1189,9 @@
           "unit": "mg",
           "label": "马来酸氯苯那敏 4mg/粒"
         }
-      ]
+      ],
+      "nameEn": "Sudafed / Contac Blue SR (新康泰克蓝装)",
+      "genericNameEn": "Pseudoephedrine HCl 90mg + Chlorpheniramine 4mg SR"
     },
     {
       "id": "kuaike",
@@ -1211,7 +1241,9 @@
           "unit": "mg",
           "label": "咖啡因 15mg/粒"
         }
-      ]
+      ],
+      "nameEn": "Kuaike Cold Capsules (快克 氨酚烷胺)",
+      "genericNameEn": "APAP 250mg + Amantadine 100mg + Chlorpheniramine + Caffeine"
     },
     {
       "id": "gankang",
@@ -1261,7 +1293,9 @@
           "unit": "mg",
           "label": "咖啡因 15mg/片"
         }
-      ]
+      ],
+      "nameEn": "Gankang Cold Tablets (感康 氨酚烷胺)",
+      "genericNameEn": "APAP 250mg + Amantadine 100mg + Chlorpheniramine + Caffeine"
     },
     {
       "id": "saridon",
@@ -1305,7 +1339,9 @@
           "unit": "mg",
           "label": "无水咖啡因 50mg/片"
         }
-      ]
+      ],
+      "nameEn": "Saridon Pain Tablets (散利痛)",
+      "genericNameEn": "APAP 250mg + Propyphenazone (NSAID) 150mg + Caffeine 50mg"
     },
     {
       "id": "ankahuangmin",
@@ -1348,7 +1384,9 @@
           "unit": "mg",
           "label": "马来酸氯苯那敏 1mg/粒"
         }
-      ]
+      ],
+      "nameEn": "Ankahuangmin Cold Caps (速效伤风胶囊)",
+      "genericNameEn": "APAP 250mg + Caffeine 15mg + Chlorpheniramine 1mg"
     },
     {
       "id": "huoxiang-water",
@@ -1388,7 +1426,9 @@
           "unit": "份",
           "label": "藿香/苍术解表化湿草本"
         }
-      ]
+      ],
+      "nameEn": "Huoxiang Zhengqi Tincture (40–50% Alcohol!)",
+      "genericNameEn": "Herbal Summer-Heat Tincture in 40%–50% Ethanol"
     },
     {
       "id": "huoxiang-oral",
@@ -1420,7 +1460,9 @@
           "unit": "份",
           "label": "无醇藿香化湿草本组分"
         }
-      ]
+      ],
+      "nameEn": "Huoxiang Zhengqi Oral Liquid (Alcohol-Free ✅)",
+      "genericNameEn": "Alcohol-Free Patchouli Herbal Oral Solution"
     },
     {
       "id": "lianhua-qingwen",
@@ -1464,7 +1506,9 @@
           "unit": "份",
           "label": "银翘石膏大黄苦寒组分"
         }
-      ]
+      ],
+      "nameEn": "Lianhua Qingwen Capsules (连花清瘟 · Ephedra)",
+      "genericNameEn": "Forsythia, Honeysuckle & Ephedra Herbal Capsules"
     },
     {
       "id": "shuanghuanglian",
@@ -1497,7 +1541,9 @@
           "unit": "份",
           "label": "金银花/黄芩/连翘苦寒组分"
         }
-      ]
+      ],
+      "nameEn": "Shuanghuanglian Oral Liquid (双黄连)",
+      "genericNameEn": "Honeysuckle, Scutellaria & Forsythia Liquid"
     },
     {
       "id": "banlangen",
@@ -1528,7 +1574,9 @@
           "unit": "份",
           "label": "板蓝根清热凉血组分"
         }
-      ]
+      ],
+      "nameEn": "Banlangen Isatis Granules (板蓝根)",
+      "genericNameEn": "Isatis Root Herbal Granules"
     },
     {
       "id": "chuanbei-pipagao",
@@ -1566,7 +1614,9 @@
           "unit": "份",
           "label": "川贝枇杷润燥草本"
         }
-      ]
+      ],
+      "nameEn": "Nin Jiom Pei Pa KoaLoquat Syrup (川贝枇杷膏)",
+      "genericNameEn": "Fritillaria & Loquat Honey Herbal Cough Syrup"
     },
     {
       "id": "shidishui",
@@ -1605,7 +1655,9 @@
           "unit": "份",
           "label": "樟脑/干姜祛暑组分"
         }
-      ]
+      ],
+      "nameEn": "Shidishui Heatstroke Drops (60–70% Alcohol!)",
+      "genericNameEn": "Camphor & Ginger Tincture in 60%–70% Ethanol"
     },
     {
       "id": "maxing-zhike",
@@ -1643,7 +1695,9 @@
           "unit": "份",
           "label": "炙甘草组分"
         }
-      ]
+      ],
+      "nameEn": "Maxing Cough Syrup (麻杏止咳 · Ephedra)",
+      "genericNameEn": "Ephedra, Apricot Kernel, Gypsum & Licorice Syrup"
     },
     {
       "id": "tylenol-er",
@@ -1678,7 +1732,9 @@
           "unit": "mg",
           "label": "对乙酰氨基酚 650mg/片"
         }
-      ]
+      ],
+      "nameEn": "Tylenol ER / 8hr Arthritis Pain (泰诺林 650mg)",
+      "genericNameEn": "Acetaminophen Extended-Release 650mg Bi-Layer Tab"
     },
     {
       "id": "panadol",
@@ -1711,7 +1767,9 @@
           "unit": "mg",
           "label": "对乙酰氨基酚 500mg/片"
         }
-      ]
+      ],
+      "nameEn": "Panadol / Tylenol Extra Strength (必理通 500mg)",
+      "genericNameEn": "Acetaminophen / Paracetamol 500mg Tablet"
     },
     {
       "id": "tylenol-suspension",
@@ -1743,7 +1801,9 @@
           "unit": "mg",
           "label": "对乙酰氨基酚 256mg/8ml"
         }
-      ]
+      ],
+      "nameEn": "Children’s Tylenol Oral Suspension (儿童泰诺林)",
+      "genericNameEn": "Pediatric Acetaminophen Suspension (32mg/ml)"
     },
     {
       "id": "pediatric-anfen",
@@ -1781,7 +1841,9 @@
           "unit": "mg",
           "label": "马来酸氯苯那敏 0.5mg/袋"
         }
-      ]
+      ],
+      "nameEn": "Pediatric APAP Cold Granules (小儿氨酚黄那敏)",
+      "genericNameEn": "Acetaminophen 125mg + Chlorpheniramine 0.5mg Packet"
     },
     {
       "id": "fenbid",
@@ -1816,7 +1878,9 @@
           "unit": "mg",
           "label": "布洛芬(NSAID) 300mg/粒"
         }
-      ]
+      ],
+      "nameEn": "Advil / Fenbid Ibuprofen SR (芬必得 300mg)",
+      "genericNameEn": "Ibuprofen Sustained-Release 300mg (NSAID)"
     },
     {
       "id": "motrin-suspension",
@@ -1848,7 +1912,9 @@
           "unit": "mg",
           "label": "布洛芬(NSAID) 160mg/8ml"
         }
-      ]
+      ],
+      "nameEn": "Children’s Motrin / Advil Suspension (美林)",
+      "genericNameEn": "Pediatric Ibuprofen Oral Suspension (20mg/ml)"
     },
     {
       "id": "aspirin",
@@ -1880,7 +1946,9 @@
           "unit": "mg",
           "label": "阿司匹林(NSAID/抗血小板) 100mg/片"
         }
-      ]
+      ],
+      "nameEn": "Bayer Aspirin Enteric-Coated 100mg (阿司匹林)",
+      "genericNameEn": "Acetylsalicylic Acid 100mg (NSAID / Antiplatelet)"
     },
     {
       "id": "voltaren-oral",
@@ -1913,7 +1981,9 @@
           "unit": "mg",
           "label": "双氯芬酸钠(NSAID) 50mg/2片"
         }
-      ]
+      ],
+      "nameEn": "Voltaren Oral Diclofenac Tabs (扶他林口服)",
+      "genericNameEn": "Diclofenac Sodium Enteric-Coated 25mg×2 (NSAID)"
     },
     {
       "id": "celecoxib",
@@ -1945,7 +2015,9 @@
           "unit": "mg",
           "label": "塞来昔布(COX-2 NSAID) 200mg/粒"
         }
-      ]
+      ],
+      "nameEn": "Celebrex / Celecoxib 200mg (西乐葆)",
+      "genericNameEn": "Celecoxib 200mg Capsule (COX-2 Selective NSAID)"
     },
     {
       "id": "loxoprofen",
@@ -1977,7 +2049,9 @@
           "unit": "mg",
           "label": "洛索洛芬钠(NSAID) 60mg/片"
         }
-      ]
+      ],
+      "nameEn": "Loxonin / Loxoprofen Sodium 60mg (乐松)",
+      "genericNameEn": "Loxoprofen Sodium 60mg Tablet (Potent NSAID)"
     },
     {
       "id": "naproxen-ketoprofen",
@@ -2010,7 +2084,9 @@
           "unit": "mg",
           "label": "萘普生/酮洛芬(NSAID) 250mg"
         }
-      ]
+      ],
+      "nameEn": "Aleve / Naproxen 250mg (萘普生/酮洛芬)",
+      "genericNameEn": "Naproxen 250mg / Ketoprofen 100mg (Long-Acting NSAID)"
     },
     {
       "id": "cefixime",
@@ -2043,7 +2119,9 @@
           "unit": "mg",
           "label": "头孢菌素类 100mg (抑制乙醛代谢)"
         }
-      ]
+      ],
+      "nameEn": "Cefixime / Cephalexin (头孢克肟/头孢菌素)",
+      "genericNameEn": "Oral Cephalosporin Antibiotic"
     },
     {
       "id": "cefoperazone",
@@ -2075,7 +2153,9 @@
           "unit": "mg",
           "label": "甲硫四氮唑侧链头孢 (强锁死ALDH)"
         }
-      ]
+      ],
+      "nameEn": "Cefoperazone / Ceftriaxone (高危MTT侧链头孢)",
+      "genericNameEn": "MTT-Side-Chain Cephalosporin (Highest Disulfiram Risk)"
     },
     {
       "id": "metronidazole",
@@ -2109,7 +2189,9 @@
           "unit": "mg",
           "label": "甲硝唑/奥硝唑 400mg (强抑制ALDH)"
         }
-      ]
+      ],
+      "nameEn": "Flagyl / Metronidazole / Ornidazole (甲硝唑)",
+      "genericNameEn": "Nitroimidazole Dental & Anaerobic Antibiotic"
     },
     {
       "id": "amoxicillin",
@@ -2140,7 +2222,9 @@
           "unit": "mg",
           "label": "阿莫西林(青霉素类) 500mg"
         }
-      ]
+      ],
+      "nameEn": "Amoxicillin 500mg Capsules (阿莫西林)",
+      "genericNameEn": "Beta-Lactam Penicillin Antibiotic"
     },
     {
       "id": "azithromycin",
@@ -2172,7 +2256,9 @@
           "unit": "mg",
           "label": "阿奇霉素(大环内酯类) 500mg"
         }
-      ]
+      ],
+      "nameEn": "Zithromax / Azithromycin 500mg (阿奇霉素)",
+      "genericNameEn": "Macrolide Antibiotic (Z-Pak)"
     },
     {
       "id": "levofloxacin",
@@ -2205,7 +2291,9 @@
           "unit": "mg",
           "label": "左氧氟沙星(喹诺酮类) 500mg"
         }
-      ]
+      ],
+      "nameEn": "Levaquin / Levofloxacin 500mg (左氧氟沙星)",
+      "genericNameEn": "Fluoroquinolone Antibiotic"
     },
     {
       "id": "doxycycline",
@@ -2238,7 +2326,9 @@
           "unit": "mg",
           "label": "盐酸多西环素(四环素类) 100mg"
         }
-      ]
+      ],
+      "nameEn": "Doxycycline 100mg Tablets (多西环素)",
+      "genericNameEn": "Tetracycline-Class Antibiotic"
     },
     {
       "id": "loratadine",
@@ -2271,7 +2361,9 @@
           "unit": "mg",
           "label": "氯雷他定 10mg/片"
         }
-      ]
+      ],
+      "nameEn": "Claritin / Loratadine 10mg (开瑞坦)",
+      "genericNameEn": "2nd-Gen Antihistamine 10mg"
     },
     {
       "id": "cetirizine",
@@ -2303,7 +2395,9 @@
           "unit": "mg",
           "label": "盐酸西替利嗪 10mg/片"
         }
-      ]
+      ],
+      "nameEn": "Zyrtec / Cetirizine 10mg (仙特明)",
+      "genericNameEn": "2nd-Gen Antihistamine 10mg"
     },
     {
       "id": "diphenhydramine",
@@ -2335,7 +2429,9 @@
           "unit": "mg",
           "label": "盐酸苯海拉明 25mg/片"
         }
-      ]
+      ],
+      "nameEn": "Benadryl / Diphenhydramine 25mg (苯海拉明)",
+      "genericNameEn": "1st-Gen Sedating Antihistamine 25mg"
     },
     {
       "id": "chlorpheniramine-tab",
@@ -2367,7 +2463,9 @@
           "unit": "mg",
           "label": "马来酸氯苯那敏 4mg/片"
         }
-      ]
+      ],
+      "nameEn": "Chlor-Trimeton / Chlorpheniramine 4mg (扑尔敏)",
+      "genericNameEn": "1st-Gen Antihistamine 4mg"
     },
     {
       "id": "dextromethorphan-tab",
@@ -2398,7 +2496,9 @@
           "unit": "mg",
           "label": "氢溴酸右美沙芬 15mg/片"
         }
-      ]
+      ],
+      "nameEn": "Robitussin Dry Cough / DXM 15mg (右美沙芬)",
+      "genericNameEn": "Dextromethorphan HBr Central Antitussive"
     },
     {
       "id": "ambroxol",
@@ -2430,7 +2530,9 @@
           "unit": "mg",
           "label": "盐酸氨溴索(祛痰剂) 30mg"
         }
-      ]
+      ],
+      "nameEn": "Mucosolvan / Ambroxol 30mg (沐舒坦)",
+      "genericNameEn": "Ambroxol HCl Mucolytic Expectorant"
     },
     {
       "id": "acetylcysteine",
@@ -2462,7 +2564,9 @@
           "unit": "mg",
           "label": "乙酰半胱氨酸(NAC祛痰) 600mg"
         }
-      ]
+      ],
+      "nameEn": "Fluimucil / NAC Effervescent 600mg (富露施)",
+      "genericNameEn": "N-Acetylcysteine 600mg Mucolytic"
     },
     {
       "id": "montmorillonite",
@@ -2495,7 +2599,9 @@
           "unit": "g",
           "label": "蒙脱石散 3g (强物理吸附层)"
         }
-      ]
+      ],
+      "nameEn": "Smecta / Dioctahedral Smectite 3g (蒙脱石散)",
+      "genericNameEn": "Intestinal Adsorbent Clay Powder"
     },
     {
       "id": "omeprazole",
@@ -2528,7 +2634,9 @@
           "unit": "mg",
           "label": "奥美拉唑 20mg (抑制CYP2C19)"
         }
-      ]
+      ],
+      "nameEn": "Prilosec / Losec Omeprazole 20mg (奥美拉唑)",
+      "genericNameEn": "Proton-Pump Inhibitor (CYP2C19 Inhibitor)"
     },
     {
       "id": "clopidogrel",
@@ -2561,7 +2669,9 @@
           "unit": "mg",
           "label": "氯吡格雷 75mg (需CYP2C19活化)"
         }
-      ]
+      ],
+      "nameEn": "Plavix / Clopidogrel 75mg (波立维)",
+      "genericNameEn": "Antiplatelet Prodrug (Requires CYP2C19)"
     },
     {
       "id": "atorvastatin",
@@ -2595,7 +2705,9 @@
           "unit": "mg",
           "label": "阿托伐他汀 20mg (经CYP3A4代谢)"
         }
-      ]
+      ],
+      "nameEn": "Lipitor / Atorvastatin 20mg (立普妥)",
+      "genericNameEn": "CYP3A4-Metabolized Statin (Atorvastatin / Simvastatin)"
     },
     {
       "id": "nifedipine",
@@ -2629,7 +2741,9 @@
           "unit": "mg",
           "label": "硝苯地平 30mg (经CYP3A4代谢)"
         }
-      ]
+      ],
+      "nameEn": "Procardia XL / Adalat Nifedipine 30mg (拜新同)",
+      "genericNameEn": "Extended-Release Dihydropyridine CCB"
     },
     {
       "id": "warfarin",
@@ -2661,7 +2775,9 @@
           "unit": "mg",
           "label": "华法林钠 2.5mg (窄窗抗凝剂)"
         }
-      ]
+      ],
+      "nameEn": "Coumadin / Warfarin Sodium 2.5mg (华法林)",
+      "genericNameEn": "Vitamin K Antagonist Anticoagulant"
     },
     {
       "id": "sulfonylurea-dm",
@@ -2695,7 +2811,9 @@
           "unit": "mg",
           "label": "格列美脲(磺脲类促泌剂) 2mg"
         }
-      ]
+      ],
+      "nameEn": "Amaryl / Glimepiride 2mg (格列美脲)",
+      "genericNameEn": "Rx Sulfonylurea Oral Hypoglycemic"
     },
     {
       "id": "alcohol-drink",
@@ -2730,7 +2848,9 @@
           "unit": "g",
           "label": "纯乙醇 约14g/标准杯"
         }
-      ]
+      ],
+      "nameEn": "Beer / Wine / Spirits (啤酒/白酒/红酒)",
+      "genericNameEn": "Alcoholic Beverage (~14g Ethanol / Standard Drink)"
     },
     {
       "id": "alcohol-food",
@@ -2765,7 +2885,9 @@
           "unit": "g",
           "label": "隐形膳食乙醇 约2–3g"
         }
-      ]
+      ],
+      "nameEn": "Liqueur Chocolates / Drunken Shrimp / Cooking Wine",
+      "genericNameEn": "Hidden Dietary Ethanol (~2.5g Ethanol)"
     },
     {
       "id": "grapefruit",
@@ -2799,7 +2921,9 @@
           "unit": "份",
           "label": "呋喃香豆素 (锁死CYP3A4达72h)"
         }
-      ]
+      ],
+      "nameEn": "Grapefruit / Grapefruit Juice (西柚汁)",
+      "genericNameEn": "Furanocoumarin Irreversible CYP3A4 Inhibitor"
     },
     {
       "id": "coffee-tea",
@@ -2833,7 +2957,9 @@
           "unit": "mg",
           "label": "饮品咖啡因 约150mg/杯"
         }
-      ]
+      ],
+      "nameEn": "Espresso / Americano / Energy Drink (美式咖啡/浓茶)",
+      "genericNameEn": "High-Caffeine Beverage (~150mg Caffeine)"
     },
     {
       "id": "milk-calcium",
@@ -2868,7 +2994,9 @@
           "unit": "mg",
           "label": "钙/镁/铝多价金属阳离子 300mg"
         }
-      ]
+      ],
+      "nameEn": "Dairy Milk / Calcium / Tums / Maalox (牛奶/钙镁剂)",
+      "genericNameEn": "Polyvalent Cations (Ca²⁺ / Mg²⁺ / Al³⁺)"
     },
     {
       "id": "licorice-herbal-tea",
@@ -2900,7 +3028,9 @@
           "unit": "份",
           "label": "高剂量甘草酸组分"
         }
-      ]
+      ],
+      "nameEn": "Licorice Herbal Tea / Lozenges (甘草凉茶/含片)",
+      "genericNameEn": "High-Glycyrrhizin Herbal Beverage"
     },
     {
       "id": "warm-water",
@@ -2921,10 +3051,213 @@
       "keywords": [
         "温水",
         "白开水",
-        "安全送服"
+        "安全送服",
+        "water",
+        "plain water"
       ],
       "clinicalNote": "药师黄金建议：绝大多数口服药（除特殊注明如活菌制剂需<37℃凉温水、蒙脱石散需定量50ml水外）均应使用 150–200ml 温白开水送服，避免食道滞留灼伤与药食冲突。",
-      "ingredients": []
+      "ingredients": [],
+      "nameEn": "Plain Warm Water 200ml (标准温白开水 ✅)",
+      "genericNameEn": "Pure H₂O — Zero CYP Inhibition, Zero Chelation, Zero Alcohol"
+    },
+    {
+      "id": "nyquil-severe",
+      "name": "NyQuil Severe (美版维克斯夜用重感冒液)",
+      "genericName": "Vicks NyQuil Severe Cold & Flu Liquid (含10%酒精+APAP四合一)",
+      "category": "cold-compound",
+      "dosageForm": "含醇口服液",
+      "otcBadge": "US-OTC·含醇",
+      "doseSpec": "1量杯 (30ml)",
+      "defaultDailyDoses": 4,
+      "maxRecommendedDailyDoses": 4,
+      "isTcmWithWestern": false,
+      "hasHiddenWestern": true,
+      "herbalFacade": "舒缓夜间安睡感冒糖浆",
+      "hiddenWesternReveal": "单杯30ml高达 650mg 对乙酰氨基酚 + 10% 酒精(约2.4g乙醇) + 琥珀酸多西拉敏/镇静抗组胺 + 右美沙芬 20mg + 缩血管剂！",
+      "pediatricAlert": "含酒精与高剂量APAP，12岁以下儿童禁用成人NyQuil",
+      "safeAlternativeId": null,
+      "keywords": [
+        "nyquil",
+        "dayquil",
+        "vicks",
+        "维克斯",
+        "美版感冒药",
+        "doxylamine",
+        "acetaminophen"
+      ],
+      "clinicalNote": "欧美急诊室头号无意APAP过量元凶之一：1杯NyQuil已含650mg对乙酰氨基酚与10%酒精，若睡前再吃1片Tylenol Extra Strength或喝红酒，瞬间触发急性肝毒性与深度中枢抑制！",
+      "ingredients": [
+        {
+          "moleculeId": "apap",
+          "amount": 650,
+          "unit": "mg",
+          "label": "Acetaminophen 对乙酰氨基酚 650mg/30ml"
+        },
+        {
+          "moleculeId": "ethanol",
+          "amount": 2.4,
+          "unit": "g",
+          "label": "10% Alcohol 药用乙醇 2.4g/30ml"
+        },
+        {
+          "moleculeId": "diphenhydramine",
+          "amount": 12.5,
+          "unit": "mg",
+          "label": "强镇静一代抗组胺 (Doxylamine等效)"
+        },
+        {
+          "moleculeId": "dextromethorphan",
+          "amount": 20,
+          "unit": "mg",
+          "label": "右美沙芬 20mg/30ml"
+        },
+        {
+          "moleculeId": "pseudoephedrine",
+          "amount": 10,
+          "unit": "mg",
+          "label": "拟交感缩血管通鼻成分 10mg"
+        }
+      ],
+      "nameEn": "Vicks NyQuil Severe Cold & Flu (Liquid)",
+      "genericNameEn": "APAP 650mg + 10% Alcohol + Doxylamine + DXM + Decongestant"
+    },
+    {
+      "id": "theraflu-severe",
+      "name": "Theraflu (达菲流感柠檬热饮冲剂)",
+      "genericName": "Theraflu Severe Cold Relief Hot Liquid Powder",
+      "category": "cold-compound",
+      "dosageForm": "热饮颗粒冲剂",
+      "otcBadge": "US/EU-OTC",
+      "doseSpec": "1袋热饮冲剂",
+      "defaultDailyDoses": 3,
+      "maxRecommendedDailyDoses": 4,
+      "isTcmWithWestern": false,
+      "hasHiddenWestern": true,
+      "herbalFacade": "绿茶蜂蜜柠檬味暖身冲剂",
+      "hiddenWesternReveal": "口感像蜂蜜柠檬热茶，实则每袋含高达 650mg 对乙酰氨基酚 + 苯海拉明 25mg + 缩血管成分！堪称“欧美版999感冒灵”！",
+      "pediatricAlert": "12岁以下儿童禁用成人规格热饮包",
+      "safeAlternativeId": null,
+      "keywords": [
+        "theraflu",
+        "lemlip",
+        "达菲热饮",
+        "柠檬感冒冲剂",
+        "hot lemon",
+        "acetaminophen"
+      ],
+      "clinicalNote": "因为冲泡后是酸甜柠檬茶味，无数海淘用户和留学生把它当普通维C热饮一天连喝4袋，同时还吃泰诺或必理通，极易单日突破4000mg肝损伤红线！",
+      "ingredients": [
+        {
+          "moleculeId": "apap",
+          "amount": 650,
+          "unit": "mg",
+          "label": "Acetaminophen 对乙酰氨基酚 650mg/袋"
+        },
+        {
+          "moleculeId": "diphenhydramine",
+          "amount": 25,
+          "unit": "mg",
+          "label": "Diphenhydramine 苯海拉明 25mg/袋"
+        },
+        {
+          "moleculeId": "pseudoephedrine",
+          "amount": 10,
+          "unit": "mg",
+          "label": "拟交感缩血管通鼻成分 10mg/袋"
+        }
+      ],
+      "nameEn": "Theraflu Severe Cold Hot Liquid Powder",
+      "genericNameEn": "APAP 650mg + Diphenhydramine 25mg + Decongestant Packet"
+    },
+    {
+      "id": "excedrin-migraine",
+      "name": "Excedrin Migraine (美版偏头痛三合一止痛片)",
+      "genericName": "Acetaminophen + Aspirin + Caffeine Tablets",
+      "category": "cold-compound",
+      "dosageForm": "薄膜衣片",
+      "otcBadge": "US-OTC",
+      "doseSpec": "2片 (标准单次量)",
+      "defaultDailyDoses": 1,
+      "maxRecommendedDailyDoses": 1,
+      "isTcmWithWestern": false,
+      "hasHiddenWestern": true,
+      "herbalFacade": null,
+      "hiddenWesternReveal": "2片标准量同时轰入：对乙酰氨基酚 500mg + 阿司匹林(NSAID) 500mg + 咖啡因 130mg（超一杯意式浓缩）！",
+      "pediatricAlert": "含高剂量阿司匹林，18岁以下发热青少年严禁使用（防瑞氏综合征）",
+      "safeAlternativeId": "panadol",
+      "keywords": [
+        "excedrin",
+        "migraine",
+        "偏头痛神药",
+        "海淘止痛药",
+        "aspirin",
+        "caffeine"
+      ],
+      "clinicalNote": "北美家庭常备偏头痛药：与国内“散利痛”类似，一粒药横跨 APAP + NSAID(阿司匹林) + 高浓咖啡因三界，既不能配Tylenol，也不能配Advil/Ibuprofen，更不能配美式咖啡！",
+      "ingredients": [
+        {
+          "moleculeId": "apap",
+          "amount": 500,
+          "unit": "mg",
+          "label": "对乙酰氨基酚 500mg/2片"
+        },
+        {
+          "moleculeId": "nsaid",
+          "amount": 500,
+          "unit": "mg",
+          "label": "阿司匹林(NSAID) 500mg/2片"
+        },
+        {
+          "moleculeId": "caffeine",
+          "amount": 130,
+          "unit": "mg",
+          "label": "无水咖啡因 130mg/2片"
+        }
+      ],
+      "nameEn": "Excedrin Migraine / Extra Strength",
+      "genericNameEn": "Acetaminophen 500mg + Aspirin 500mg + Caffeine 130mg (2 Caps)"
+    },
+    {
+      "id": "mucinex-dm",
+      "name": "Mucinex DM (美版愈创木酚甘油醚右美沙芬缓释片)",
+      "genericName": "Guaifenesin 600mg + Dextromethorphan HBr 30mg ER",
+      "category": "allergy-gi-chronic",
+      "dosageForm": "双层缓释片",
+      "otcBadge": "US-OTC",
+      "doseSpec": "1片 (12小时缓释)",
+      "defaultDailyDoses": 2,
+      "maxRecommendedDailyDoses": 2,
+      "isTcmWithWestern": false,
+      "hasHiddenWestern": true,
+      "herbalFacade": null,
+      "hiddenWesternReveal": "带“DM”后缀的Mucinex额外含有 30mg 氢溴酸右美沙芬！与NyQuil或泰诺同服会导致镇咳中枢成分双倍过量！",
+      "pediatricAlert": "12岁以下儿童禁用600mg成人缓释片",
+      "safeAlternativeId": "ambroxol",
+      "keywords": [
+        "mucinex",
+        "robitussin",
+        "guaifenesin",
+        "dextromethorphan",
+        "DM",
+        "美版化痰止咳"
+      ],
+      "clinicalNote": "药师常提醒区分普通Mucinex（纯祛痰）与Mucinex DM（含30mg右美沙芬）；若已吃DayQuil/NyQuil或泰诺感冒片再吞Mucinex DM，极易引发右美沙芬眩晕与血清素风险。",
+      "ingredients": [
+        {
+          "moleculeId": "mucolytic",
+          "amount": 600,
+          "unit": "mg",
+          "label": "愈创木酚甘油醚(祛痰) 600mg"
+        },
+        {
+          "moleculeId": "dextromethorphan",
+          "amount": 30,
+          "unit": "mg",
+          "label": "氢溴酸右美沙芬 30mg"
+        }
+      ],
+      "nameEn": "Mucinex DM Extended-Release (Guaifenesin + DXM)",
+      "genericNameEn": "Guaifenesin 600mg + Dextromethorphan HBr 30mg ER"
     }
   ],
   "conflictRules": [

@@ -3,7 +3,7 @@
  * Project & Dataset Integrity Verifier (`npm run check`)
  */
 
-import { access, readFile } from 'node:fs/promises';
+import { access, readFile, stat } from 'node:fs/promises';
 import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import {
@@ -28,10 +28,16 @@ const REQUIRED_FILES = [
   'LICENSE',
   'package.json',
   'README.md',
+  'README.en.md',
+  'CONTRIBUTING.md',
+  'SECURITY.md',
+  'CHANGELOG.md',
   'index.html',
+  'assets/preview.png',
   'src/app.js',
   'src/styles/main.css',
   'src/data/index.js',
+  'src/data/i18n.js',
   'src/data/molecules.js',
   'src/data/medications.js',
   'src/data/rules-and-presets.js',
@@ -43,6 +49,10 @@ const REQUIRED_FILES = [
   'examples/embed-demo.html',
   'data/otc-conflict-radar.json',
   '.github/workflows/ci.yml',
+  '.github/workflows/npm-publish.yml',
+  '.github/PULL_REQUEST_TEMPLATE.md',
+  '.github/ISSUE_TEMPLATE/add_medication.md',
+  '.github/ISSUE_TEMPLATE/bug_report.md',
   'tests/radar.test.mjs'
 ];
 
@@ -72,8 +82,26 @@ for (const htmlRel of ['index.html', 'examples/embed-demo.html']) {
 }
 
 // Check dataset integrity
-if (MEDICATION_ITEMS.length < 60) {
-  errors.push(`Expected >= 60 curated items, found ${MEDICATION_ITEMS.length}`);
+if (MEDICATION_ITEMS.length < 70) {
+  errors.push(`Expected >= 70 curated items in v1.1.0, found ${MEDICATION_ITEMS.length}`);
+}
+
+try {
+  const previewStat = await stat(path.join(rootDir, 'assets/preview.png'));
+  if (previewStat.size < 50 * 1024) {
+    errors.push(`assets/preview.png is too small (${previewStat.size} bytes < 50KB)`);
+  }
+} catch {
+  errors.push('Could not stat assets/preview.png');
+}
+
+try {
+  const indexHtml = await readFile(path.join(rootDir, 'index.html'), 'utf8');
+  if (!indexHtml.includes('property="og:image"') || !indexHtml.includes('twitter:card')) {
+    errors.push('index.html is missing OpenGraph / Twitter social preview meta tags');
+  }
+} catch {
+  // handled above
 }
 
 const validCatIds = new Set(CATEGORIES.map((c) => c.id).filter((id) => id !== 'all'));
@@ -87,6 +115,9 @@ for (const item of MEDICATION_ITEMS) {
 
   if (!validCatIds.has(item.category)) {
     errors.push(`Invalid category "${item.category}" on item "${item.id}"`);
+  }
+  if (!item.nameEn || !item.genericNameEn) {
+    errors.push(`Missing bilingual nameEn/genericNameEn on item "${item.id}"`);
   }
 
   for (const ing of item.ingredients) {

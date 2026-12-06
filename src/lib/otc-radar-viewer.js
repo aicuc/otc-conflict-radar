@@ -152,7 +152,7 @@ function esc(str) {
 
 export class OtcConflictRadarElement extends BaseElement {
   static get observedAttributes() {
-    return ['items', 'preset', 'population', 'child-weight', 'theme', 'xray'];
+    return ['items', 'preset', 'population', 'child-weight', 'theme', 'xray', 'lang'];
   }
 
   constructor() {
@@ -161,6 +161,7 @@ export class OtcConflictRadarElement extends BaseElement {
     this._population = 'adult';
     this._childWeightKg = 20;
     this._theme = 'light';
+    this._lang = 'zh';
     this._xray = true;
     this._evaluation = null;
     this._radar = null;
@@ -188,6 +189,7 @@ export class OtcConflictRadarElement extends BaseElement {
     this._syncFromAttributes();
     if (this._radar) {
       this._radar.setTheme(this._theme);
+      this._radar.setLang(this._lang);
       this._radar.setXrayMode(this._xray);
     }
     this._refresh();
@@ -234,6 +236,7 @@ export class OtcConflictRadarElement extends BaseElement {
       this._childWeightKg = Number(this.getAttribute('child-weight')) || 20;
     }
     this._theme = this.getAttribute('theme') === 'night' ? 'night' : 'light';
+    this._lang = this.getAttribute('lang') === 'en' ? 'en' : 'zh';
     this._xray = this.getAttribute('xray') !== 'false';
   }
 
@@ -260,18 +263,29 @@ export class OtcConflictRadarElement extends BaseElement {
 
     this._radar = new BipartiteRadar(stageEl, {
       theme: this._theme,
+      lang: this._lang,
       xrayMode: this._xray,
       onPickPreset: (presetId) => this.loadPreset(presetId)
     });
   }
 
   _refresh() {
+    const isEn = this._lang === 'en';
     this._evaluation = evaluateMedicationTray(this._tray, {
       population: this._population,
-      childWeightKg: this._childWeightKg
+      childWeightKg: this._childWeightKg,
+      lang: this._lang
     });
 
+    const brandSpan = this.shadowRoot?.querySelector('.wc-brand span:last-child');
+    if (brandSpan) {
+      brandSpan.textContent = isEn
+        ? 'BianYao · Household OTC Conflict Radar'
+        : '辨药 BianYao · 家庭药箱混吃冲突雷达';
+    }
+
     if (this._radar) {
+      this._radar.setLang(this._lang);
       this._radar.update(this._evaluation);
     }
     if (this._triageEl) {
@@ -283,19 +297,19 @@ export class OtcConflictRadarElement extends BaseElement {
       const g = this._evaluation.gauges;
       this._footEl.innerHTML = `
         <div class="wc-stat">
-          <span>对乙酰氨基酚 (APAP) 日负荷</span>
+          <span>${isEn ? 'Acetaminophen (APAP) Load' : '对乙酰氨基酚 (APAP) 日负荷'}</span>
           <strong>${g.apap.dailyDoseMg} / ${g.apap.redlineMg} mg (${esc(g.apap.statusLabel)})</strong>
         </div>
         <div class="wc-stat">
-          <span>嗜睡与药驾指数</span>
+          <span>${isEn ? 'Sedation & Driving Risk' : '嗜睡与药驾指数'}</span>
           <strong>${g.drowsiness.score}/100 · ${esc(g.drowsiness.statusLabel)}</strong>
         </div>
         <div class="wc-stat">
-          <span>胃黏膜出血指数</span>
+          <span>${isEn ? 'GI Bleeding Risk' : '胃黏膜出血指数'}</span>
           <strong>${g.giBleeding.score}/100 · ${esc(g.giBleeding.statusLabel)}</strong>
         </div>
         <div class="wc-stat">
-          <span>急性禁忌红线</span>
+          <span>${isEn ? 'Acute Redlines' : '急性禁忌红线'}</span>
           <strong>${esc(g.redline.statusLabel)}</strong>
         </div>
       `;
@@ -319,6 +333,7 @@ export class OtcConflictRadarElement extends BaseElement {
     this._tray = Array.isArray(trayInput) ? trayInput : [];
     if (options.population) this._population = options.population;
     if (options.childWeightKg) this._childWeightKg = options.childWeightKg;
+    if (options.lang) this._lang = options.lang === 'en' ? 'en' : 'zh';
     this._refresh();
     return this._evaluation;
   }

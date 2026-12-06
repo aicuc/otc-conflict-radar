@@ -5,7 +5,7 @@
  * Zero external dependencies. Supports both standalone app & Shadow DOM Web Component.
  */
 
-import { CATEGORIES } from '../data/index.js';
+import { CATEGORIES, UI_TEXT } from '../data/index.js';
 
 const CATEGORY_COLOR_MAP = new Map(CATEGORIES.map((c) => [c.id, c.color]));
 
@@ -53,6 +53,7 @@ export class BipartiteRadar {
     this.container = container;
     this.options = options;
     this.theme = options.theme || 'light';
+    this.lang = options.lang === 'en' ? 'en' : 'zh';
     this.xrayMode = options.xrayMode !== undefined ? Boolean(options.xrayMode) : true;
     this.evaluation = null;
     this.hoveredNode = null; // { kind: 'item' | 'molecule', id: string }
@@ -186,6 +187,11 @@ export class BipartiteRadar {
     this.theme = theme === 'night' ? 'night' : 'light';
   }
 
+  setLang(lang) {
+    this.lang = lang === 'en' ? 'en' : 'zh';
+    this._renderOverlayNodes();
+  }
+
   setXrayMode(enabled) {
     this.xrayMode = Boolean(enabled);
     this._renderOverlayNodes();
@@ -242,9 +248,9 @@ export class BipartiteRadar {
 
     // Left arc for selected medication/food boxes
     const nItems = items.length;
-    const topPad = isNarrow ? 44 : 50;
-    const bottomPad = isNarrow ? 44 : 50;
-    const usableH = Math.max(160, height - topPad - bottomPad);
+    const topPad = isNarrow ? 54 : 66;
+    const bottomPad = isNarrow ? 42 : 44;
+    const usableH = Math.max(150, height - topPad - bottomPad);
 
     items.forEach((item, idx) => {
       const t = nItems === 1 ? 0.5 : idx / (nItems - 1);
@@ -263,8 +269,9 @@ export class BipartiteRadar {
     // Right/Center core arc(s) for extracted pharmacological molecules
     const nMols = molecules.length;
     if (nMols <= 6 || isNarrow) {
-      const molTop = isNarrow ? 42 : 46;
-      const molUsable = Math.max(160, height - molTop * 2);
+      const molTop = isNarrow ? 52 : 64;
+      const molBottom = isNarrow ? 42 : 44;
+      const molUsable = Math.max(150, height - molTop - molBottom);
       molecules.forEach((molNode, idx) => {
         const t = nMols === 1 ? 0.5 : idx / (nMols - 1);
         const y = molTop + t * molUsable;
@@ -289,11 +296,12 @@ export class BipartiteRadar {
 
       const placeColumn = (list, baseXRatio, curveAmp) => {
         const len = list.length;
-        const pad = 48;
-        const span = Math.max(150, height - pad * 2);
+        const padTop = 66;
+        const padBot = 44;
+        const span = Math.max(140, height - padTop - padBot);
         list.forEach((molNode, idx) => {
           const t = len === 1 ? 0.5 : idx / (len - 1);
-          const y = pad + t * span;
+          const y = padTop + t * span;
           const x = width * baseXRatio + Math.sin(t * Math.PI) * curveAmp;
           moleculePositions.set(molNode.moleculeId, {
             x,
@@ -313,15 +321,18 @@ export class BipartiteRadar {
   }
 
   _renderOverlayNodes() {
+    const t = UI_TEXT[this.lang] || UI_TEXT.zh;
+    const isEn = this.lang === 'en';
+
     if (!this.evaluation || this.evaluation.selectedItems.length === 0) {
       this.overlay.innerHTML = `
         <div class="by-radar-empty">
-          <div class="by-radar-empty-seal">辨药 · 双部药理雷达待命</div>
-          <p>请从左侧家庭药箱点选 <strong>1–6 种</strong> 准备同服的药物/食物，或一键加载下方高频热搜踩雷现场：</p>
+          <div class="by-radar-empty-seal">${escapeHtml(t.radarEmptySeal)}</div>
+          <p>${t.radarEmptyDesc}</p>
           <div class="by-radar-empty-actions">
-            <button type="button" class="by-chip-btn by-chip-critical" data-empty-preset="apap-liver-crisis">#感冒药混吃致急性肝衰竭#</button>
-            <button type="button" class="by-chip-btn by-chip-critical" data-empty-preset="disulfiram-huoxiang">#头孢配藿香正气水休克#</button>
-            <button type="button" class="by-chip-btn by-chip-violet" data-empty-preset="hidden-tcm-hypoglycemia">#中成药里藏强效西药#</button>
+            <button type="button" class="by-chip-btn by-chip-critical" data-empty-preset="apap-liver-crisis">${isEn ? '#FluComboLiverFailure' : '#感冒药混吃致急性肝衰竭#'}</button>
+            <button type="button" class="by-chip-btn by-chip-critical" data-empty-preset="disulfiram-huoxiang">${isEn ? '#CephalosporinTinctureShock' : '#头孢配藿香正气水休克#'}</button>
+            <button type="button" class="by-chip-btn by-chip-violet" data-empty-preset="hidden-tcm-hypoglycemia">${isEn ? '#HiddenDrugInHerbalPills' : '#中成药里藏强效西药#'}</button>
           </div>
         </div>
       `;
@@ -346,14 +357,14 @@ export class BipartiteRadar {
                style="left:${pos.x}px; top:${pos.y}px; --band-color:${bandColor};">
             <div class="by-node-item-head">
               <span class="by-node-item-title">${escapeHtml(item.name)}</span>
-              <span class="by-node-dose-badge" title="单日服用频次">${item.dailyDoses}x/日</span>
+              <span class="by-node-dose-badge" title="${isEn ? 'Daily dosing frequency' : '单日服用频次'}">${item.dailyDoses}${t.dosesPerDaySuffix}</span>
             </div>
             <div class="by-node-item-sub">${escapeHtml(item.doseSpec)}</div>
             ${
               item.isTcmWithWestern
-                ? `<div class="by-node-hidden-pill">⚠️ 隐形西药: ${escapeHtml(westernMini || '点击透视')}</div>`
+                ? `<div class="by-node-hidden-pill">${escapeHtml(t.hiddenPillPrefix)}${escapeHtml(westernMini || (isEn ? 'Click to inspect' : '点击透视'))}</div>`
                 : showXray && westernMini
-                  ? `<div class="by-node-compound-pill">🔬 实含: ${escapeHtml(westernMini)}</div>`
+                  ? `<div class="by-node-compound-pill">${escapeHtml(t.compoundPillPrefix)}${escapeHtml(westernMini)}</div>`
                   : ''
             }
           </div>
@@ -367,12 +378,12 @@ export class BipartiteRadar {
         const mol = mNode.molecule;
         const doseText =
           mNode.unit === 'mg' || mNode.unit === 'g'
-            ? `${mNode.dailyDoseTotal} ${mNode.unit}/日`
-            : `${mNode.sourceItems.length} 源检出`;
+            ? `${mNode.dailyDoseTotal} ${mNode.unit}${t.perDayUnitSuffix}`
+            : `${mNode.sourceItems.length} ${t.sourcesDetectedSuffix}`;
 
         const dupTag =
           mNode.sourceItems.length >= 2
-            ? `<span class="by-mol-dup-count">${mNode.sourceItems.length}盒叠加</span>`
+            ? `<span class="by-mol-dup-count">${mNode.sourceItems.length}${t.boxesStackedSuffix}</span>`
             : `<span class="by-mol-organ">${escapeHtml(mol.organ)}</span>`;
 
         return `
@@ -394,8 +405,8 @@ export class BipartiteRadar {
       .join('');
 
     this.overlay.innerHTML = `
-      <div class="by-radar-col-header by-col-left-label">今日同服药盒 (${this.evaluation.selectedItems.length}/6)</div>
-      <div class="by-radar-col-header by-col-right-label">拆解活性分子靶点 (${this.evaluation.moleculeNodes.length})</div>
+      <div class="by-radar-col-header by-col-left-label">${escapeHtml(t.radarLeftCol)} (${this.evaluation.selectedItems.length}/6)</div>
+      <div class="by-radar-col-header by-col-right-label">${escapeHtml(t.radarRightCol)} (${this.evaluation.moleculeNodes.length})</div>
       ${itemsHtml}
       ${moleculesHtml}
     `;
@@ -467,6 +478,8 @@ export class BipartiteRadar {
 
   _showTooltip(anchorEl, kind, id) {
     if (!this.evaluation) return;
+    const isEn = this.lang === 'en';
+    const dayTag = isEn ? '/d' : '/日';
 
     if (kind === 'item') {
       const item = this.evaluation.selectedItems.find((i) => i.id === id);
@@ -474,7 +487,7 @@ export class BipartiteRadar {
       const ingLines = item.ingredients
         .map(
           (i) =>
-            `<li><span>${escapeHtml(i.label)}</span><strong>×${item.dailyDoses}/日</strong></li>`
+            `<li><span>${escapeHtml(i.label)}</span><strong>×${item.dailyDoses}${dayTag}</strong></li>`
         )
         .join('');
       this.tooltip.innerHTML = `
@@ -482,13 +495,13 @@ export class BipartiteRadar {
           <strong>${escapeHtml(item.name)}</strong>
           <span>${escapeHtml(item.otcBadge)}</span>
         </div>
-        <div class="by-tt-sub">${escapeHtml(item.genericName)} · 单次 ${escapeHtml(item.doseSpec)}</div>
+        <div class="by-tt-sub">${escapeHtml(item.genericName)} · ${escapeHtml(item.doseSpec)}</div>
         ${
           item.hiddenWesternReveal
             ? `<div class="by-tt-xray">🔬 ${escapeHtml(item.hiddenWesternReveal)}</div>`
             : ''
         }
-        <ul class="by-tt-list">${ingLines || '<li>无化学活性冲突成分（安全对照）</li>'}</ul>
+        <ul class="by-tt-list">${ingLines || `<li>${isEn ? 'Zero active conflict ingredients (Safe Baseline)' : '无化学活性冲突成分（安全对照）'}</li>`}</ul>
       `;
     } else {
       const mNode = this.evaluation.moleculeNodes.find((m) => m.moleculeId === id);
@@ -496,7 +509,7 @@ export class BipartiteRadar {
       const srcLines = mNode.sourceItems
         .map(
           (s) =>
-            `<li><span>${escapeHtml(s.itemName)} (${s.dailyDoses}x/日)</span><strong>${s.dailyAmount}${escapeHtml(s.unit)}/d</strong></li>`
+            `<li><span>${escapeHtml(s.itemName)} (${s.dailyDoses}x${dayTag})</span><strong>${s.dailyAmount}${escapeHtml(s.unit)}/d</strong></li>`
         )
         .join('');
       this.tooltip.innerHTML = `

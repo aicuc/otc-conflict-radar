@@ -1526,8 +1526,109 @@ export const MEDICATION_ITEMS = [
     hiddenWesternReveal: null,
     pediatricAlert: null,
     safeAlternativeId: null,
-    keywords: ['温水', '白开水', '安全送服'],
+    keywords: ['温水', '白开水', '安全送服', 'water', 'plain water'],
     clinicalNote: '药师黄金建议：绝大多数口服药（除特殊注明如活菌制剂需<37℃凉温水、蒙脱石散需定量50ml水外）均应使用 150–200ml 温白开水送服，避免食道滞留灼伤与药食冲突。',
     ingredients: []
+  },
+
+  // =========================================================================
+  // 8. 国际常见复方非处方药 (Global / US / EU Iconic OTC Combos) — 4 items -> Total 70
+  // =========================================================================
+  {
+    id: 'nyquil-severe',
+    name: 'NyQuil Severe (美版维克斯夜用重感冒液)',
+    genericName: 'Vicks NyQuil Severe Cold & Flu Liquid (含10%酒精+APAP四合一)',
+    category: 'cold-compound',
+    dosageForm: '含醇口服液',
+    otcBadge: 'US-OTC·含醇',
+    doseSpec: '1量杯 (30ml)',
+    defaultDailyDoses: 4,
+    maxRecommendedDailyDoses: 4,
+    isTcmWithWestern: false,
+    hasHiddenWestern: true,
+    herbalFacade: '舒缓夜间安睡感冒糖浆',
+    hiddenWesternReveal: '单杯30ml高达 650mg 对乙酰氨基酚 + 10% 酒精(约2.4g乙醇) + 琥珀酸多西拉敏/镇静抗组胺 + 右美沙芬 20mg + 缩血管剂！',
+    pediatricAlert: '含酒精与高剂量APAP，12岁以下儿童禁用成人NyQuil',
+    safeAlternativeId: null,
+    keywords: ['nyquil', 'dayquil', 'vicks', '维克斯', '美版感冒药', 'doxylamine', 'acetaminophen'],
+    clinicalNote: '欧美急诊室头号无意APAP过量元凶之一：1杯NyQuil已含650mg对乙酰氨基酚与10%酒精，若睡前再吃1片Tylenol Extra Strength或喝红酒，瞬间触发急性肝毒性与深度中枢抑制！',
+    ingredients: [
+      { moleculeId: 'apap', amount: 650, unit: 'mg', label: 'Acetaminophen 对乙酰氨基酚 650mg/30ml' },
+      { moleculeId: 'ethanol', amount: 2.4, unit: 'g', label: '10% Alcohol 药用乙醇 2.4g/30ml' },
+      { moleculeId: 'diphenhydramine', amount: 12.5, unit: 'mg', label: '强镇静一代抗组胺 (Doxylamine等效)' },
+      { moleculeId: 'dextromethorphan', amount: 20, unit: 'mg', label: '右美沙芬 20mg/30ml' },
+      { moleculeId: 'pseudoephedrine', amount: 10, unit: 'mg', label: '拟交感缩血管通鼻成分 10mg' }
+    ]
+  },
+  {
+    id: 'theraflu-severe',
+    name: 'Theraflu (达菲流感柠檬热饮冲剂)',
+    genericName: 'Theraflu Severe Cold Relief Hot Liquid Powder',
+    category: 'cold-compound',
+    dosageForm: '热饮颗粒冲剂',
+    otcBadge: 'US/EU-OTC',
+    doseSpec: '1袋热饮冲剂',
+    defaultDailyDoses: 3,
+    maxRecommendedDailyDoses: 4,
+    isTcmWithWestern: false,
+    hasHiddenWestern: true,
+    herbalFacade: '绿茶蜂蜜柠檬味暖身冲剂',
+    hiddenWesternReveal: '口感像蜂蜜柠檬热茶，实则每袋含高达 650mg 对乙酰氨基酚 + 苯海拉明 25mg + 缩血管成分！堪称“欧美版999感冒灵”！',
+    pediatricAlert: '12岁以下儿童禁用成人规格热饮包',
+    safeAlternativeId: null,
+    keywords: ['theraflu', 'lemlip', '达菲热饮', '柠檬感冒冲剂', 'hot lemon', 'acetaminophen'],
+    clinicalNote: '因为冲泡后是酸甜柠檬茶味，无数海淘用户和留学生把它当普通维C热饮一天连喝4袋，同时还吃泰诺或必理通，极易单日突破4000mg肝损伤红线！',
+    ingredients: [
+      { moleculeId: 'apap', amount: 650, unit: 'mg', label: 'Acetaminophen 对乙酰氨基酚 650mg/袋' },
+      { moleculeId: 'diphenhydramine', amount: 25, unit: 'mg', label: 'Diphenhydramine 苯海拉明 25mg/袋' },
+      { moleculeId: 'pseudoephedrine', amount: 10, unit: 'mg', label: '拟交感缩血管通鼻成分 10mg/袋' }
+    ]
+  },
+  {
+    id: 'excedrin-migraine',
+    name: 'Excedrin Migraine (美版偏头痛三合一止痛片)',
+    genericName: 'Acetaminophen + Aspirin + Caffeine Tablets',
+    category: 'cold-compound',
+    dosageForm: '薄膜衣片',
+    otcBadge: 'US-OTC',
+    doseSpec: '2片 (标准单次量)',
+    defaultDailyDoses: 1,
+    maxRecommendedDailyDoses: 1,
+    isTcmWithWestern: false,
+    hasHiddenWestern: true,
+    herbalFacade: null,
+    hiddenWesternReveal: '2片标准量同时轰入：对乙酰氨基酚 500mg + 阿司匹林(NSAID) 500mg + 咖啡因 130mg（超一杯意式浓缩）！',
+    pediatricAlert: '含高剂量阿司匹林，18岁以下发热青少年严禁使用（防瑞氏综合征）',
+    safeAlternativeId: 'panadol',
+    keywords: ['excedrin', 'migraine', '偏头痛神药', '海淘止痛药', 'aspirin', 'caffeine'],
+    clinicalNote: '北美家庭常备偏头痛药：与国内“散利痛”类似，一粒药横跨 APAP + NSAID(阿司匹林) + 高浓咖啡因三界，既不能配Tylenol，也不能配Advil/Ibuprofen，更不能配美式咖啡！',
+    ingredients: [
+      { moleculeId: 'apap', amount: 500, unit: 'mg', label: '对乙酰氨基酚 500mg/2片' },
+      { moleculeId: 'nsaid', amount: 500, unit: 'mg', label: '阿司匹林(NSAID) 500mg/2片' },
+      { moleculeId: 'caffeine', amount: 130, unit: 'mg', label: '无水咖啡因 130mg/2片' }
+    ]
+  },
+  {
+    id: 'mucinex-dm',
+    name: 'Mucinex DM (美版愈创木酚甘油醚右美沙芬缓释片)',
+    genericName: 'Guaifenesin 600mg + Dextromethorphan HBr 30mg ER',
+    category: 'allergy-gi-chronic',
+    dosageForm: '双层缓释片',
+    otcBadge: 'US-OTC',
+    doseSpec: '1片 (12小时缓释)',
+    defaultDailyDoses: 2,
+    maxRecommendedDailyDoses: 2,
+    isTcmWithWestern: false,
+    hasHiddenWestern: true,
+    herbalFacade: null,
+    hiddenWesternReveal: '带“DM”后缀的Mucinex额外含有 30mg 氢溴酸右美沙芬！与NyQuil或泰诺同服会导致镇咳中枢成分双倍过量！',
+    pediatricAlert: '12岁以下儿童禁用600mg成人缓释片',
+    safeAlternativeId: 'ambroxol',
+    keywords: ['mucinex', 'robitussin', 'guaifenesin', 'dextromethorphan', 'DM', '美版化痰止咳'],
+    clinicalNote: '药师常提醒区分普通Mucinex（纯祛痰）与Mucinex DM（含30mg右美沙芬）；若已吃DayQuil/NyQuil或泰诺感冒片再吞Mucinex DM，极易引发右美沙芬眩晕与血清素风险。',
+    ingredients: [
+      { moleculeId: 'mucolytic', amount: 600, unit: 'mg', label: '愈创木酚甘油醚(祛痰) 600mg' },
+      { moleculeId: 'dextromethorphan', amount: 30, unit: 'mg', label: '氢溴酸右美沙芬 30mg' }
+    ]
   }
 ];

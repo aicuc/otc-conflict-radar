@@ -79,6 +79,10 @@
   box-sizing: border-box;
 }
 
+[hidden] {
+  display: none !important;
+}
+
 html,
 body {
   margin: 0;
@@ -183,7 +187,7 @@ body {
 .topbar-controls {
   display: flex;
   align-items: center;
-  gap: 8px;
+  gap: 6px;
   flex-shrink: 0;
 }
 
@@ -238,15 +242,16 @@ body {
 .action-btn {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
+  gap: 4px;
   border: 1px solid var(--by-border-strong);
   background: var(--by-card-bg);
   color: var(--by-ink);
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 700;
-  padding: 6px 11px;
+  padding: 5.5px 9.5px;
   border-radius: 8px;
   cursor: pointer;
+  text-decoration: none;
   transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
   white-space: nowrap;
 }
@@ -272,6 +277,24 @@ body {
   background: #1e293b;
   color: #fde68a;
   border-color: #fbbf24;
+}
+
+.action-btn.btn-lang {
+  font-family: var(--font-mono);
+  border-color: var(--by-blue);
+  color: var(--by-blue);
+}
+
+.action-btn.btn-star {
+  background: var(--by-ink);
+  color: var(--by-surface);
+  border-color: var(--by-ink);
+}
+
+.action-btn.btn-contribute {
+  background: var(--by-amber-tint);
+  border-color: var(--by-amber-border);
+  color: var(--by-amber);
 }
 
 /* ==========================================================================
@@ -727,10 +750,15 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
+  flex-wrap: wrap;
   gap: 4px;
   font-size: 11px;
   font-weight: 800;
   color: var(--by-ink-secondary);
+}
+
+.gauge-head > span:first-child {
+  white-space: nowrap;
 }
 
 .gauge-badge {
@@ -1215,6 +1243,135 @@ body {
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
+}
+
+/* ==========================================================================
+   Zero-Code "Add OTC Medicine" Contributor Wizard
+   ========================================================================== */
+.contrib-grid {
+  display: grid;
+  grid-template-columns: 1.05fr 0.95fr;
+  gap: 16px;
+}
+
+.contrib-form {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.contrib-row-2 {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+}
+
+.contrib-field label {
+  display: block;
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--by-ink-secondary);
+  margin-bottom: 4px;
+}
+
+.contrib-field input,
+.contrib-field select,
+.contrib-field textarea {
+  width: 100%;
+  padding: 7px 9px;
+  border-radius: 7px;
+  border: 1px solid var(--by-border-strong);
+  background: var(--by-bg);
+  color: var(--by-ink);
+  font-size: 12px;
+  font-family: inherit;
+}
+
+.mol-picker-box {
+  border: 1px solid var(--by-border);
+  border-radius: 8px;
+  padding: 8px;
+  max-height: 210px;
+  overflow-y: auto;
+  background: var(--by-bg);
+  display: flex;
+  flex-direction: column;
+  gap: 5px;
+}
+
+.mol-pick-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  padding: 4px 6px;
+  border-radius: 6px;
+  background: var(--by-card-bg);
+  border: 1px solid var(--by-border);
+  font-size: 11.5px;
+}
+
+.mol-pick-row label {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  font-weight: 700;
+  cursor: pointer;
+  margin: 0;
+}
+
+.mol-pick-amt {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  font-family: var(--font-mono);
+  font-size: 11px;
+}
+
+.mol-pick-amt input {
+  width: 68px;
+  padding: 3px 6px;
+  border-radius: 5px;
+  border: 1px solid var(--by-border-strong);
+  background: var(--by-bg);
+  color: var(--by-ink);
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+}
+
+.contrib-preview-col {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+}
+
+.contrib-code-preview {
+  flex: 1;
+  min-height: 250px;
+  max-height: 340px;
+  margin: 0;
+  padding: 12px;
+  border-radius: 9px;
+  background: #0f172a;
+  color: #e2e8f0;
+  font-family: var(--font-mono);
+  font-size: 11.5px;
+  line-height: 1.45;
+  overflow: auto;
+  border: 1px solid #334155;
+}
+
+.contrib-actions-stack {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+@media (max-width: 780px) {
+  .contrib-grid,
+  .contrib-row-2 {
+    grid-template-columns: 1fr;
+  }
 }
 
 /* ==========================================================================

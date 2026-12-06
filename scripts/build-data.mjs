@@ -25,7 +25,7 @@ export function createDatasetPayload() {
     meta: {
       name: 'bianyao-otc-conflict-radar',
       title: '辨药 (BianYao) · 家庭药箱混吃冲突与中成药隐形西药视觉化雷达数据集',
-      schemaVersion: '1.0.0',
+      schemaVersion: '1.1.0',
       license: 'MIT',
       disclaimer:
         'Educational reference compiled from public NMPA package inserts and clinical pharmacology consensus; not clinical prescription advice.',

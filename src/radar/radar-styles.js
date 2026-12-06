@@ -14,6 +14,10 @@ export const RADAR_STAGE_CSS = `
   background: var(--by-stage-bg, #ffffff);
 }
 
+.by-radar-stage [hidden] {
+  display: none !important;
+}
+
 .by-radar-canvas {
   position: absolute;
   inset: 0;

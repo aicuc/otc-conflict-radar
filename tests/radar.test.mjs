@@ -22,8 +22,8 @@ const {
   registerOtcConflictRadar
 } = sdk;
 
-test('Dataset completeness: >= 60 items, 8 hot-search presets, 8 quiz scenarios & unique IDs', () => {
-  assert.ok(MEDICATION_ITEMS.length >= 60, `Expected >= 60 items, got ${MEDICATION_ITEMS.length}`);
+test('Dataset completeness: >= 70 global/CN items, 8 hot-search presets, 8 quiz scenarios & unique IDs', () => {
+  assert.ok(MEDICATION_ITEMS.length >= 70, `Expected >= 70 items, got ${MEDICATION_ITEMS.length}`);
   assert.equal(TRAGEDY_PRESETS.length, 8);
   assert.equal(QUIZ_QUESTIONS.length, 8);
   assert.ok(Object.keys(MOLECULES).length >= 30);
@@ -31,6 +31,32 @@ test('Dataset completeness: >= 60 items, 8 hot-search presets, 8 quiz scenarios 
 
   const ids = new Set(MEDICATION_ITEMS.map((m) => m.id));
   assert.equal(ids.size, MEDICATION_ITEMS.length, 'Medication IDs must be unique');
+  assert.ok(ids.has('nyquil-severe'));
+  assert.ok(ids.has('theraflu-severe'));
+  assert.ok(ids.has('excedrin-migraine'));
+  assert.ok(ids.has('mucinex-dm'));
+});
+
+test('Bilingual EN/ZH i18n evaluation, US OTC combos & URL deep-link token parsing', () => {
+  // Test `id:doses` URL token parsing + English localization on NyQuil + Theraflu + Tylenol ER
+  const enReport = evaluateMedicationTray(
+    ['nyquil-severe:3', 'theraflu-severe:2', 'tylenol-er:2'],
+    { lang: 'en', population: 'adult' }
+  );
+
+  // 650*3 + 650*2 + 650*2 = 1950 + 1300 + 1300 = 4550 mg/d (> 4000mg redline) + NyQuil ethanol!
+  assert.equal(enReport.lang, 'en');
+  assert.equal(enReport.gauges.apap.dailyDoseMg, 4550);
+  assert.equal(enReport.gauges.apap.hasEthanolSynergy, true);
+  assert.equal(enReport.overallRisk.level, 'critical');
+  assert.match(enReport.overallRisk.label, /CONTRAINDICATED/);
+  assert.ok(
+    enReport.conflicts.some((c) => c.id === 'apap-ethanol-hepatotoxicity' && /Ethanol/i.test(c.title)),
+    'English report should surface localized APAP x Ethanol hepatotoxicity conflict'
+  );
+  assert.ok(
+    enReport.moleculeNodes.some((m) => m.moleculeId === 'apap' && /Acetaminophen/.test(m.molecule.shortName))
+  );
 });
 
 test('APAP (Acetaminophen) exact mg summation, daily multipliers & hepatotoxicity redline', () => {

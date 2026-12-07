@@ -10,14 +10,14 @@
   <meta property="og:type" content="website" />
   <meta property="og:site_name" content="辨药 BianYao · OTC Conflict Radar" />
   <meta property="og:title" content="辨药 (BianYao) — Household OTC Conflict, Hidden Ingredient &amp; APAP Radar" />
-  <meta property="og:description" content="Interactive bipartite pharmacology network revealing duplicate Acetaminophen (APAP) liver overdoses, hidden Western drugs inside herbal remedies, and disulfiram alcohol shock." />
+  <meta property="og:description" content="Interactive bipartite pharmacology network &amp; 24h metabolism curve revealing duplicate Acetaminophen (APAP) liver overdoses, hidden Western drugs in herbal boxes, and disulfiram shock." />
   <meta property="og:url" content="https://aicuc.github.io/otc-conflict-radar/" />
   <meta property="og:image" content="https://aicuc.github.io/otc-conflict-radar/assets/preview.png" />
   <meta property="og:image:width" content="2880" />
   <meta property="og:image:height" content="1800" />
   <meta name="twitter:card" content="summary_large_image" />
   <meta name="twitter:title" content="BianYao (辨药) — Interactive Household OTC Medication Conflict Radar" />
-  <meta name="twitter:description" content="Zero-dependency Canvas/SVG bipartite pharmacology graph exposing hidden OTC ingredient overlaps, APAP hepatotoxicity ceilings, and CYP3A4/disulfiram redlines." />
+  <meta name="twitter:description" content="Drag-and-drop bipartite pharmacology radar + 24h time-spacing curve simulator exposing hidden OTC overlaps and APAP hepatotoxicity ceilings." />
   <meta name="twitter:image" content="https://aicuc.github.io/otc-conflict-radar/assets/preview.png" />
 
   <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230f172a'/%3E%3Ccircle cx='50' cy='14' r='7' fill='%23dc2626'/%3E%3Ctext x='30' y='42' font-size='26' font-weight='800' fill='%23ffffff' text-anchor='middle' font-family='sans-serif'%3E%E8%BE%A8%3C/text%3E%3C/svg%3E" />
@@ -30,8 +30,7 @@
       <div class="brand-group">
         <div class="brand-seal" aria-hidden="true">辨</div>
         <div class="brand-titles">
-          <h1><span id="brandTitleText">辨药 BianYao</span> <span class="brand-sub-cn" id="brandSubCnText">· 家庭药箱「混吃冲突 &amp; 中成药隐形西药」视觉化雷达</span></h1>
-          <p id="brandSubEnText">Interactive Household OTC Overlap, Hidden Ingredient &amp; APAP Dose Conflict Radar</p>
+          <h1><span id="brandTitleText">辨药 BianYao</span> <span class="brand-sub-cn" id="brandSubCnText">· 家庭药箱冲突与隐形西药雷达</span></h1>
         </div>
       </div>
 
@@ -47,7 +46,7 @@
           <input type="range" id="childWeightInput" min="8" max="45" step="1" value="20" aria-label="Child Weight kg" />
         </label>
 
-        <button type="button" class="action-btn" id="shareLinkBtn" title="复制带当前配药组合的分享深链 / Copy shareable deep-link URL">
+        <button type="button" class="action-btn" id="shareLinkBtn" title="复制带当前配药组合的分享深链">
           🔗 分享链接
         </button>
 
@@ -82,13 +81,13 @@
       </div>
     </header>
 
-    <!-- Main 3-Column Swiss Clinical Grid -->
+    <!-- Main 3-Column Tactile Clinical Cockpit -->
     <main class="workspace-grid">
-      <!-- LEFT: Household Medicine Cabinet -->
+      <!-- LEFT: Compact Draggable Pill Tiles Cabinet -->
       <aside class="panel-col col-cabinet" aria-label="Household Medicine Cabinet">
         <div class="cabinet-header">
           <div class="section-kicker">
-            <span id="cabinetHeaderLabel">🗄️ 家庭药箱检索 (点选入盘 · ☆收藏常备)</span>
+            <span id="cabinetHeaderLabel">🗄️ 药箱 (点选或拖拽入雷达)</span>
             <span class="count-pill" id="cabinetCountPill">70 款</span>
           </div>
           <div class="search-wrap">
@@ -96,7 +95,7 @@
               type="search"
               id="cabinetSearch"
               class="search-input"
-              placeholder="搜中西药/国际品牌/成分：999、Tylenol、NyQuil、头孢、西柚…"
+              placeholder="搜药名/成分：999、Tylenol、头孢、西柚…"
               autocomplete="off"
             />
             <button type="button" class="search-clear" id="searchClearBtn" hidden aria-label="Clear search">×</button>
@@ -107,30 +106,55 @@
         <div class="cabinet-list" id="cabinetList"></div>
       </aside>
 
-      <!-- CENTER: Hot-Search Presets + Active Tray + Bipartite Molecule Radar + 4 Safety Gauges -->
-      <section class="panel-col col-center" aria-label="Bipartite Molecule Radar & Toxicology Gauges">
-        <div class="presets-bar" id="presetsBar" aria-label="Overdose Scenario Presets"></div>
-
-        <div class="active-tray-bar">
-          <div class="tray-items-wrap" id="activeTrayItems" aria-live="polite"></div>
+      <!-- CENTER: Scenario Strip + Interactive Drag-Drop Radar + 24h Spacing Curve + 4 Telemetry Gauges -->
+      <section class="panel-col col-center" aria-label="Interactive Bipartite Radar & 24h Metabolism Timeline">
+        <div class="stage-toolbar">
+          <div class="presets-bar" id="presetsBar" aria-label="Overdose Scenario Presets"></div>
           <div class="tray-tools">
-            <button type="button" class="mini-tool-btn is-xray-on" id="xrayToggleBtn">
-              🔬 隐形西药透视: 开
-            </button>
-            <button type="button" class="mini-tool-btn" id="bookmarkTrayBtn">
-              ⭐ 存入药箱
-            </button>
+            <button type="button" class="mini-tool-btn is-xray-on" id="xrayToggleBtn">🔬 底牌: 开</button>
+            <button type="button" class="mini-tool-btn" id="bookmarkTrayBtn">⭐ 存药箱</button>
             <button type="button" class="mini-tool-btn" id="clearTrayBtn">清空</button>
           </div>
         </div>
 
+        <!-- Interactive Bipartite Molecule Radar (Direct on-node −/+ steppers, ✕ remove, drag & spotlight lock) -->
         <div class="radar-host-wrap" id="radarStageHost"></div>
 
+        <!-- Interactive Time-Spacing Slider (0h <-> 12h) & Real-Time 24h Plasma/Liver Concentration Curve -->
+        <div class="timeline-deck">
+          <div class="timeline-controls">
+            <div class="spacing-slider-group">
+              <span class="spacing-title" id="spacingTitleLabel">⏱️ 错峰间隔模拟</span>
+              <input
+                type="range"
+                id="spacingSlider"
+                min="0"
+                max="12"
+                step="0.5"
+                value="0"
+                aria-label="Medication Time Spacing Hours"
+              />
+              <span class="spacing-hour-readout" id="spacingHourReadout">0h 同吞</span>
+              <div class="spacing-quick-btns" id="spacingQuickBtns">
+                <button type="button" class="sp-chip is-active" data-sp-hour="0">0h</button>
+                <button type="button" class="sp-chip" data-sp-hour="2.5">2.5h</button>
+                <button type="button" class="sp-chip" data-sp-hour="6">6h</button>
+                <button type="button" class="sp-chip" data-sp-hour="12">12h</button>
+              </div>
+            </div>
+            <span class="spacing-verdict-pill" id="spacingVerdictBadge">24h 血药代谢浓度曲线</span>
+          </div>
+          <div class="timeline-canvas-wrap">
+            <canvas id="pkTimelineCanvas"></canvas>
+          </div>
+        </div>
+
+        <!-- Compact 4 Telemetry Gauges -->
         <div class="gauges-deck" id="gaugesDeck" aria-label="Cumulative Safety Gauges"></div>
       </section>
 
-      <!-- RIGHT: Clinical Conflict Breakdown & Safe Action Dossier -->
-      <aside class="panel-col col-dossier" aria-label="Clinical Conflict Breakdown">
+      <!-- RIGHT: 1-Click Auto-Fix Console, Visual Breakdown Bars & Compact Action Cards -->
+      <aside class="panel-col col-dossier" aria-label="Instant Fix Actions & Visual Breakdown">
         <div class="triage-banner" id="triageBanner"></div>
         <div class="dossier-scroll" id="dossierScroll"></div>
       </aside>
@@ -141,19 +165,19 @@
   <div class="modal-backdrop" id="posterModal" hidden role="dialog" aria-modal="true" aria-labelledby="posterModalTitle">
     <div class="modal-dialog">
       <div class="modal-header">
-        <h2 id="posterModalTitle">🏷️ 一键生成「我家药箱混吃警示贴」 (可存手机发家族群 / 打印贴药箱盖)</h2>
+        <h2 id="posterModalTitle">🏷️ 一键生成「我家药箱混吃警示贴」</h2>
         <button type="button" class="modal-close" data-close-modal="posterModal" aria-label="Close">×</button>
       </div>
       <div class="modal-body">
         <div class="poster-toolbar">
           <div style="display:flex;align-items:center;gap:8px;flex-wrap:wrap;">
-            <label for="posterFamilyInput" style="font-size:12px;font-weight:700;" id="posterTitleLabel">海报标题：</label>
+            <label for="posterFamilyInput" style="font-size:12px;font-weight:700;" id="posterTitleLabel">标题：</label>
             <input type="text" id="posterFamilyInput" value="爸妈常备药箱" maxlength="16" />
-            <span style="font-size:11.5px;color:var(--by-muted);" id="posterCabinetStat">基于收藏的常备药自动定制</span>
+            <span style="font-size:11.5px;color:var(--by-muted);" id="posterCabinetStat">基于收藏常备药定制</span>
           </div>
           <div style="display:flex;gap:8px;flex-wrap:wrap;">
-            <button type="button" class="action-btn btn-poster" id="downloadPosterPngBtn">📥 下载高清 PNG (存手机相册)</button>
-            <button type="button" class="action-btn" id="downloadPosterSvgBtn">📄 下载矢量 SVG (A4打印)</button>
+            <button type="button" class="action-btn btn-poster" id="downloadPosterPngBtn">📥 下载高清 PNG</button>
+            <button type="button" class="action-btn" id="downloadPosterSvgBtn">📄 下载矢量 SVG</button>
           </div>
         </div>
         <div class="poster-preview-frame" id="posterPreviewHost"></div>
@@ -176,7 +200,7 @@
   <div class="modal-backdrop" id="contributeModal" hidden role="dialog" aria-modal="true" aria-labelledby="contributeModalTitle">
     <div class="modal-dialog" style="width:min(880px, 96vw);">
       <div class="modal-header">
-        <h2 id="contributeModalTitle">➕ 零代码补充常备药 / Add OTC Medicine to Open-Source Dataset</h2>
+        <h2 id="contributeModalTitle">➕ 零代码补充常备药 / Add OTC Medicine</h2>
         <button type="button" class="modal-close" data-close-modal="contributeModal" aria-label="Close">×</button>
       </div>
       <div class="modal-body" id="contributeModalBody"></div>

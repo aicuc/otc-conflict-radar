@@ -6,6 +6,18 @@ The format is based on [Keep a Changelog](https://keepachangelog.com/en/1.1.0/),
 
 ---
 
+## [1.2.0] - 2026-12-07
+
+### Added
+- **Tactile Drag-and-Drop & On-Canvas Manipulation**: Left cabinet items are now compact, draggable apothecary pill tiles (`draggable="true"`) with magnetic drop-zone snapping onto `BipartiteRadar`. Every radar node supports free pointer dragging, inline `− / +` dose steppers (`1x–4x`), `✕` removal, and click-to-lock molecule spotlighting with 1-click `[⚡ Prune Extra Sources]`.
+- **Interactive Time-Spacing Simulator (`0h ⟷ 12h`) & 24h Plasma/Liver Metabolism Curve (`src/radar/pk-timeline.js`)**: Real-time Bateman oral pharmacokinetic concentration wave showing 2h physical adsorption/chelation unlocking (`Smecta` clay & dairy `Ca²⁺` turning emerald green at `≥2.0h`) versus irreversible `72h` (`CYP3A4` grapefruit) and `7-day` (disulfiram ALDH) enzyme locks that remain crimson even at `12h` spacing.
+- **1-Click Smart Conflict Resolver (`computeAutoFixTray` & `pruneMoleculeDuplicates`)**: Automatically swaps alcohol tinctures to alcohol-free oral liquid, drops acute diet triggers, prunes duplicate active-molecule boxes down to a single targeted medicine, and sets `2.5h` clay spacing in 1 click.
+
+### Changed
+- **70%+ Frontend Prose Reduction**: Eliminated multi-line grey card subtitles, long case-review essays, and verbose mechanism paragraphs from the default viewport in favor of compact micro-chips, proportional visual ingredient bars, instant fix buttons, and collapsible `<details>` pharmacology drawers.
+
+---
+
 ## [1.1.0] - 2026-12-07
 
 ### Added

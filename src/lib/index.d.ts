@@ -62,6 +62,7 @@ export interface EvaluateTrayOptions {
   childWeightKg?: number;
   dosesById?: Record<string, number>;
   lang?: SupportedLanguage;
+  spacingHours?: number;
 }
 
 export interface ApapGaugeResult {
@@ -218,6 +219,14 @@ export declare function evaluateMedicationTray(
   trayInput: Array<string | TrayEntryInput>,
   options?: EvaluateTrayOptions
 ): TrayEvaluationResult;
+export declare function pruneMoleculeDuplicates(
+  trayInput: Array<string | TrayEntryInput>,
+  moleculeId: string
+): TrayEntryInput[];
+export declare function computeAutoFixTray(
+  trayInput: Array<string | TrayEntryInput>,
+  options?: EvaluateTrayOptions
+): { tray: TrayEntryInput[]; spacingHours: number };
 export declare function generateCabinetPosterSvg(
   bookmarkedIds?: string[],
   options?: { familyName?: string; dateStr?: string }

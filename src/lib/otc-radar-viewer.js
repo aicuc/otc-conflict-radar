@@ -6,6 +6,7 @@
 import {
   TRAGEDY_PRESETS,
   evaluateMedicationTray,
+  pruneMoleculeDuplicates,
   getMedicationById
 } from '../data/index.js';
 import { BipartiteRadar } from '../radar/bipartite-radar.js';
@@ -265,7 +266,22 @@ export class OtcConflictRadarElement extends BaseElement {
       theme: this._theme,
       lang: this._lang,
       xrayMode: this._xray,
-      onPickPreset: (presetId) => this.loadPreset(presetId)
+      onPickPreset: (presetId) => this.loadPreset(presetId),
+      onDoseChange: (itemId, nextDoses) => {
+        const found = this._tray.find((t) => (typeof t === 'string' ? t.split(':')[0] === itemId : t.id === itemId));
+        if (found && typeof found === 'object') {
+          found.dailyDoses = nextDoses;
+          this._refresh();
+        }
+      },
+      onRemoveItem: (itemId) => {
+        this._tray = this._tray.filter((t) => (typeof t === 'string' ? t.split(':')[0] !== itemId : t.id !== itemId));
+        this._refresh();
+      },
+      onPruneMolecule: (molId) => {
+        this._tray = pruneMoleculeDuplicates(this._tray, molId);
+        this._refresh();
+      }
     });
   }
 

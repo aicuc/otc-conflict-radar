@@ -1,6 +1,6 @@
 {
   "name": "bianyao-otc-conflict-radar",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "BianYao (辨药) — Zero-dependency Interactive Household OTC Medication Overlap, Hidden Ingredient & APAP Dose Conflict Radar + Web Component SDK",
   "type": "module",
   "main": "./src/lib/index.js",

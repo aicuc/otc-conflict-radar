@@ -1,6 +1,6 @@
 /* ==========================================================================
-   辨药 (BianYao) — Swiss Clinical Pharmacy & Apothecary Precision Design System
-   Zero external dependencies · Porcelain Light + 3 AM Fever Night Care Mode
+   辨药 (BianYao) v1.2.0 — Tactile Swiss Clinical Instrument Design System
+   Low-Text Visual Telemetry · Drag-Drop Pill Tiles · 24h Metabolism Curve
    ========================================================================== */
 
 :root {
@@ -95,9 +95,6 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 
-/* ==========================================================================
-   Top Apothecary Command Header
-   ========================================================================== */
 .app-shell {
   display: flex;
   flex-direction: column;
@@ -106,14 +103,17 @@ body {
   overflow: hidden;
 }
 
+/* ==========================================================================
+   Top Apothecary Command Header
+   ========================================================================== */
 .topbar {
-  height: 58px;
+  height: 52px;
   flex-shrink: 0;
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
-  padding: 0 16px;
+  gap: 10px;
+  padding: 0 14px;
   background: var(--by-surface);
   border-bottom: 1px solid var(--by-border);
   z-index: 20;
@@ -122,22 +122,21 @@ body {
 .brand-group {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 9px;
   min-width: 0;
 }
 
 .brand-seal {
-  width: 36px;
-  height: 36px;
-  border-radius: 8px;
+  width: 32px;
+  height: 32px;
+  border-radius: 7px;
   background: var(--by-ink);
   color: var(--by-surface);
   display: grid;
   place-items: center;
   font-family: var(--font-serif);
-  font-size: 16px;
+  font-size: 15px;
   font-weight: 900;
-  letter-spacing: 0.04em;
   flex-shrink: 0;
   position: relative;
 }
@@ -147,20 +146,16 @@ body {
   position: absolute;
   top: -2px;
   right: -2px;
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 50%;
   background: #dc2626;
-  border: 2px solid var(--by-surface);
-}
-
-.brand-titles {
-  min-width: 0;
+  border: 1.5px solid var(--by-surface);
 }
 
 .brand-titles h1 {
   margin: 0;
-  font-size: 15.5px;
+  font-size: 15px;
   font-weight: 800;
   letter-spacing: -0.01em;
   white-space: nowrap;
@@ -170,18 +165,8 @@ body {
 
 .brand-titles h1 span.brand-sub-cn {
   font-weight: 600;
-  color: var(--by-ink-secondary);
-  font-size: 13.5px;
-}
-
-.brand-titles p {
-  margin: 1px 0 0;
-  font-size: 10.5px;
   color: var(--by-muted);
-  font-family: var(--font-mono);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  font-size: 13px;
 }
 
 .topbar-controls {
@@ -197,7 +182,7 @@ body {
   background: var(--by-subtle-bg);
   border: 1px solid var(--by-border);
   padding: 2px;
-  border-radius: 8px;
+  border-radius: 7px;
   gap: 2px;
 }
 
@@ -205,12 +190,11 @@ body {
   border: none;
   background: transparent;
   color: var(--by-ink-secondary);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
-  padding: 5px 9px;
-  border-radius: 6px;
+  padding: 4.5px 8px;
+  border-radius: 5px;
   cursor: pointer;
-  transition: background 0.15s ease, color 0.15s ease;
   white-space: nowrap;
 }
 
@@ -223,18 +207,18 @@ body {
 .child-weight-box {
   display: inline-flex;
   align-items: center;
-  gap: 5px;
-  padding: 3px 8px;
-  border-radius: 7px;
+  gap: 4px;
+  padding: 2px 7px;
+  border-radius: 6px;
   background: var(--by-amber-tint);
   border: 1px solid var(--by-amber-border);
-  font-size: 11.5px;
-  font-weight: 700;
+  font-size: 11px;
+  font-weight: 800;
   color: var(--by-amber);
 }
 
 .child-weight-box input {
-  width: 64px;
+  width: 58px;
   accent-color: #d97706;
   cursor: pointer;
 }
@@ -248,11 +232,11 @@ body {
   color: var(--by-ink);
   font-size: 11.5px;
   font-weight: 700;
-  padding: 5.5px 9.5px;
-  border-radius: 8px;
+  padding: 5px 9px;
+  border-radius: 7px;
   cursor: pointer;
   text-decoration: none;
-  transition: transform 0.14s ease, border-color 0.14s ease, background 0.14s ease;
+  transition: transform 0.14s ease, border-color 0.14s ease;
   white-space: nowrap;
 }
 
@@ -273,6 +257,12 @@ body {
   color: var(--by-emerald);
 }
 
+.action-btn.btn-contribute {
+  background: var(--by-amber-tint);
+  border-color: var(--by-amber-border);
+  color: var(--by-amber);
+}
+
 .action-btn.btn-night.is-night {
   background: #1e293b;
   color: #fde68a;
@@ -291,20 +281,14 @@ body {
   border-color: var(--by-ink);
 }
 
-.action-btn.btn-contribute {
-  background: var(--by-amber-tint);
-  border-color: var(--by-amber-border);
-  color: var(--by-amber);
-}
-
 /* ==========================================================================
-   Main 3-Column Swiss Clinical Grid (Zero Outer Desktop Scroll)
+   Main 3-Column Swiss Clinical Grid
    ========================================================================== */
 .workspace-grid {
   flex: 1;
   min-height: 0;
   display: grid;
-  grid-template-columns: 336px minmax(0, 1fr) 368px;
+  grid-template-columns: 300px minmax(0, 1fr) 326px;
   gap: 0;
   overflow: hidden;
 }
@@ -332,10 +316,10 @@ body {
 }
 
 /* ==========================================================================
-   Left Column: Household Medicine Cabinet
+   Left Column: Compact Draggable Pill Tiles (Zero Grey Paragraphs!)
    ========================================================================== */
 .cabinet-header {
-  padding: 12px 14px 10px;
+  padding: 10px 11px 8px;
   border-bottom: 1px solid var(--by-border);
   flex-shrink: 0;
 }
@@ -344,37 +328,36 @@ body {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  font-size: 12px;
+  font-size: 11.5px;
   font-weight: 800;
   color: var(--by-ink);
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .section-kicker span.count-pill {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
   color: var(--by-muted);
   background: var(--by-subtle-bg);
-  padding: 2px 7px;
+  padding: 1.5px 6px;
   border-radius: 999px;
 }
 
 .search-wrap {
   position: relative;
-  margin-bottom: 8px;
+  margin-bottom: 6px;
 }
 
 .search-input {
   width: 100%;
-  padding: 8px 30px 8px 11px;
-  border-radius: 8px;
+  padding: 6.5px 26px 6.5px 9px;
+  border-radius: 7px;
   border: 1px solid var(--by-border-strong);
   background: var(--by-bg);
   color: var(--by-ink);
-  font-size: 12.5px;
+  font-size: 12px;
   outline: none;
-  transition: border-color 0.15s ease;
 }
 
 .search-input:focus {
@@ -383,7 +366,7 @@ body {
 
 .search-clear {
   position: absolute;
-  right: 7px;
+  right: 6px;
   top: 50%;
   transform: translateY(-50%);
   border: none;
@@ -391,29 +374,23 @@ body {
   color: var(--by-muted);
   cursor: pointer;
   font-size: 14px;
-  padding: 2px 4px;
 }
 
 .category-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 5px;
+  gap: 4px;
 }
 
 .cat-pill {
   border: 1px solid var(--by-border);
   background: var(--by-bg);
   color: var(--by-ink-secondary);
-  font-size: 11px;
+  font-size: 10.5px;
   font-weight: 700;
-  padding: 3.5px 8px;
+  padding: 2.5px 7px;
   border-radius: 999px;
   cursor: pointer;
-  transition: all 0.14s ease;
-}
-
-.cat-pill:hover {
-  border-color: var(--by-border-strong);
 }
 
 .cat-pill.is-active {
@@ -432,104 +409,85 @@ body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 10px 12px 16px;
+  padding: 7px 9px 14px;
   display: flex;
   flex-direction: column;
-  gap: 8px;
+  gap: 5px;
 }
 
-/* Apothecary Drug Card */
-.drug-card {
-  position: relative;
+/* Tactile Draggable Pill Tile (~42px high — 2x more items visible!) */
+.drug-tile {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
   background: var(--by-card-bg);
   border: 1px solid var(--by-border);
-  border-top: 3px solid var(--drug-band, #2563eb);
-  border-radius: 9px;
-  padding: 9px 10px;
-  transition: border-color 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
-  cursor: pointer;
+  border-left: 3.5px solid var(--drug-band, #2563eb);
+  border-radius: 7px;
+  padding: 6px 8px;
+  cursor: grab;
+  transition: border-color 0.14s ease, transform 0.12s ease, box-shadow 0.14s ease;
 }
 
-.drug-card:hover {
+.drug-tile:hover {
   border-color: var(--by-border-strong);
-  box-shadow: 0 4px 12px rgba(15, 23, 42, 0.06);
+  transform: translateX(1.5px);
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.06);
 }
 
-.drug-card.is-selected {
+.drug-tile:active {
+  cursor: grabbing;
+}
+
+.drug-tile.is-selected {
   border-color: var(--by-ink);
   background: var(--by-subtle-bg);
   box-shadow: inset 0 0 0 1px var(--by-ink);
 }
 
-.drug-card-top {
+.tile-main {
+  min-width: 0;
+  flex: 1;
   display: flex;
-  align-items: flex-start;
-  justify-content: space-between;
-  gap: 6px;
+  flex-direction: column;
+  gap: 3px;
 }
 
-.drug-name {
-  font-size: 13px;
-  font-weight: 800;
-  color: var(--by-ink);
-  line-height: 1.3;
-}
-
-.drug-card-actions {
+.tile-title-row {
   display: flex;
   align-items: center;
-  gap: 4px;
+  gap: 5px;
+  min-width: 0;
+}
+
+.drag-grip {
+  color: var(--by-muted);
+  font-size: 11px;
+  opacity: 0.55;
   flex-shrink: 0;
 }
 
-.bookmark-btn {
-  border: none;
-  background: transparent;
-  font-size: 14px;
-  line-height: 1;
-  cursor: pointer;
-  color: var(--by-muted);
-  padding: 2px 4px;
-  border-radius: 4px;
-}
-
-.bookmark-btn.is-bookmarked {
-  color: #f59e0b;
-}
-
-.select-pill {
-  font-size: 11px;
+.drug-name {
+  font-size: 12.2px;
   font-weight: 800;
-  padding: 2px 7px;
-  border-radius: 5px;
-  border: 1px solid var(--by-border-strong);
-  background: var(--by-card-bg);
   color: var(--by-ink);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
 }
 
-.drug-card.is-selected .select-pill {
-  background: var(--by-ink);
-  color: var(--by-surface);
-  border-color: var(--by-ink);
-}
-
-.drug-generic {
-  font-size: 11px;
-  color: var(--by-muted);
-  margin-top: 2px;
-}
-
-.drug-tags {
+.tile-chips {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin-top: 6px;
+  gap: 3.5px;
+  padding-left: 14px;
 }
 
 .micro-tag {
-  font-size: 10px;
-  font-weight: 700;
-  padding: 1.5px 6px;
+  font-size: 9.5px;
+  font-weight: 800;
+  padding: 1px 5px;
   border-radius: 4px;
   background: var(--by-subtle-bg);
   color: var(--by-ink-secondary);
@@ -551,19 +509,73 @@ body {
   color: var(--by-crimson);
 }
 
+.tile-actions {
+  display: flex;
+  align-items: center;
+  gap: 3px;
+  flex-shrink: 0;
+}
+
+.bookmark-btn {
+  border: none;
+  background: transparent;
+  font-size: 13px;
+  line-height: 1;
+  cursor: pointer;
+  color: var(--by-muted);
+  padding: 2px;
+}
+
+.bookmark-btn.is-bookmarked {
+  color: #f59e0b;
+}
+
+.tile-add-btn {
+  width: 22px;
+  height: 22px;
+  border-radius: 5px;
+  border: 1px solid var(--by-border-strong);
+  background: var(--by-card-bg);
+  color: var(--by-ink);
+  font-family: var(--font-mono);
+  font-size: 12px;
+  font-weight: 800;
+  display: inline-grid;
+  place-items: center;
+}
+
+.drug-tile.is-selected .tile-add-btn {
+  background: var(--by-ink);
+  color: var(--by-surface);
+  border-color: var(--by-ink);
+}
+
 /* ==========================================================================
-   Center Column: Presets Strip + Active Tray + Radar Stage + 4 Safety Gauges
+   Center Column: Slim Scenario Bar + Radar Stage + 24h PK Curve + Gauges
    ========================================================================== */
-.presets-bar {
-  padding: 8px 14px;
+.stage-toolbar {
+  padding: 6px 12px;
   background: var(--by-surface);
   border-bottom: 1px solid var(--by-border);
   display: flex;
   align-items: center;
-  gap: 7px;
-  overflow-x: auto;
+  justify-content: space-between;
+  gap: 8px;
   flex-shrink: 0;
-  scrollbar-width: thin;
+}
+
+.presets-bar {
+  display: flex;
+  align-items: center;
+  gap: 5px;
+  overflow-x: auto;
+  min-width: 0;
+  flex: 1;
+  scrollbar-width: none;
+}
+
+.presets-bar::-webkit-scrollbar {
+  display: none;
 }
 
 .presets-label {
@@ -578,14 +590,14 @@ body {
   border: 1px solid var(--by-border-strong);
   background: var(--by-bg);
   color: var(--by-ink);
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 700;
-  padding: 4px 10px;
+  padding: 3.5px 9px;
   border-radius: 999px;
   cursor: pointer;
   white-space: nowrap;
   flex-shrink: 0;
-  transition: all 0.15s ease;
+  transition: all 0.14s ease;
 }
 
 .preset-chip:hover {
@@ -598,92 +610,10 @@ body {
   border-color: #dc2626;
 }
 
-/* Active Medication Tray (1-6 items + 1x/2x/3x/4x dose buttons) */
-.active-tray-bar {
-  padding: 8px 14px;
-  background: var(--by-bg);
-  border-bottom: 1px solid var(--by-border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  gap: 8px;
-  flex-wrap: wrap;
-  flex-shrink: 0;
-}
-
-.tray-items-wrap {
-  display: flex;
-  align-items: center;
-  flex-wrap: wrap;
-  gap: 6px;
-  flex: 1;
-  min-width: 0;
-}
-
-.tray-chip {
-  display: inline-flex;
-  align-items: center;
-  gap: 5px;
-  background: var(--by-card-bg);
-  border: 1px solid var(--by-border-strong);
-  border-left: 3.5px solid var(--chip-band, #2563eb);
-  border-radius: 7px;
-  padding: 3px 6px 3px 8px;
-  font-size: 11.5px;
-  font-weight: 700;
-}
-
-.tray-chip-name {
-  max-width: 118px;
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
-.dose-stepper {
-  display: inline-flex;
-  background: var(--by-subtle-bg);
-  border-radius: 5px;
-  padding: 1px;
-  gap: 1px;
-}
-
-.dose-btn {
-  border: none;
-  background: transparent;
-  color: var(--by-muted);
-  font-family: var(--font-mono);
-  font-size: 10px;
-  font-weight: 700;
-  padding: 2px 4.5px;
-  border-radius: 4px;
-  cursor: pointer;
-}
-
-.dose-btn.is-active {
-  background: var(--by-ink);
-  color: var(--by-surface);
-}
-
-.tray-remove-btn {
-  border: none;
-  background: transparent;
-  color: var(--by-muted);
-  font-size: 13px;
-  font-weight: 800;
-  cursor: pointer;
-  padding: 0 3px;
-  line-height: 1;
-}
-
-.tray-remove-btn:hover {
-  color: var(--by-crimson);
-}
-
 .tray-tools {
   display: flex;
   align-items: center;
-  gap: 6px;
+  gap: 5px;
   flex-shrink: 0;
 }
 
@@ -691,11 +621,12 @@ body {
   border: 1px solid var(--by-border-strong);
   background: var(--by-card-bg);
   color: var(--by-ink-secondary);
-  font-size: 11px;
+  font-size: 10.8px;
   font-weight: 700;
-  padding: 4px 8px;
+  padding: 3.5px 8px;
   border-radius: 6px;
   cursor: pointer;
+  white-space: nowrap;
 }
 
 .mini-tool-btn.is-xray-on {
@@ -709,27 +640,145 @@ body {
   flex: 1;
   min-height: 0;
   position: relative;
-  margin: 10px 12px 8px;
-  border-radius: 12px;
+  margin: 8px 10px 6px;
+  border-radius: 11px;
   border: 1px solid var(--by-border);
   overflow: hidden;
   box-shadow: 0 2px 8px rgba(15, 23, 42, 0.04);
 }
 
-/* Bottom 4 Cumulative Toxicology Gauges */
-.gauges-deck {
-  padding: 0 12px 10px;
-  display: grid;
-  grid-template-columns: 1.35fr 1fr 1fr 1.05fr;
+/* Interactive Time-Spacing Slider & 24h Plasma/Liver Metabolism Curve */
+.timeline-deck {
+  margin: 0 10px 6px;
+  padding: 6px 10px 5px;
+  background: var(--by-card-bg);
+  border: 1px solid var(--by-border);
+  border-radius: 10px;
+  flex-shrink: 0;
+}
+
+.timeline-controls {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
   gap: 8px;
+  flex-wrap: wrap;
+  margin-bottom: 3px;
+}
+
+.spacing-slider-group {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+
+.spacing-title {
+  font-size: 11px;
+  font-weight: 800;
+  color: var(--by-ink);
+  white-space: nowrap;
+}
+
+#spacingSlider {
+  width: 124px;
+  accent-color: var(--by-blue);
+  cursor: pointer;
+}
+
+.spacing-hour-readout {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  font-weight: 800;
+  padding: 1.5px 6px;
+  border-radius: 5px;
+  background: var(--by-subtle-bg);
+  color: var(--by-ink);
+  min-width: 58px;
+  text-align: center;
+}
+
+.spacing-quick-btns {
+  display: inline-flex;
+  gap: 3px;
+}
+
+.sp-chip {
+  border: 1px solid var(--by-border);
+  background: var(--by-bg);
+  color: var(--by-muted);
+  font-family: var(--font-mono);
+  font-size: 10px;
+  font-weight: 700;
+  padding: 1.5px 6px;
+  border-radius: 4px;
+  cursor: pointer;
+}
+
+.sp-chip.is-active {
+  background: var(--by-ink);
+  color: var(--by-surface);
+  border-color: var(--by-ink);
+}
+
+.spacing-verdict-pill {
+  font-size: 10.8px;
+  font-weight: 800;
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: var(--by-subtle-bg);
+  color: var(--by-ink-secondary);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 100%;
+}
+
+.spacing-verdict-pill.st-resolved {
+  background: var(--by-emerald-tint);
+  color: var(--by-emerald);
+  border: 1px solid var(--by-emerald-border);
+}
+
+.spacing-verdict-pill.st-locked {
+  background: var(--by-crimson-tint);
+  color: var(--by-crimson);
+  border: 1px solid var(--by-crimson-border);
+}
+
+.spacing-verdict-pill.st-caution {
+  background: var(--by-amber-tint);
+  color: var(--by-amber);
+  border: 1px solid var(--by-amber-border);
+}
+
+.timeline-canvas-wrap {
+  width: 100%;
+  height: 62px;
+  position: relative;
+}
+
+#pkTimelineCanvas {
+  display: block;
+  width: 100%;
+  height: 100%;
+  cursor: crosshair;
+}
+
+/* Compact 4 Telemetry Gauges (Zero Footnote Clutter!) */
+.gauges-deck {
+  padding: 0 10px 8px;
+  display: grid;
+  grid-template-columns: 1.25fr 1fr 1fr 1.05fr;
+  gap: 7px;
   flex-shrink: 0;
 }
 
 .gauge-card {
   background: var(--by-card-bg);
   border: 1px solid var(--by-border);
-  border-radius: 10px;
-  padding: 8px 10px;
+  border-radius: 9px;
+  padding: 6px 9px;
   display: flex;
   flex-direction: column;
   justify-content: space-between;
@@ -751,8 +800,8 @@ body {
   align-items: center;
   justify-content: space-between;
   flex-wrap: wrap;
-  gap: 4px;
-  font-size: 11px;
+  gap: 3px;
+  font-size: 10.5px;
   font-weight: 800;
   color: var(--by-ink-secondary);
 }
@@ -762,7 +811,7 @@ body {
 }
 
 .gauge-badge {
-  font-size: 10px;
+  font-size: 9.5px;
   font-weight: 800;
   padding: 1px 5px;
   border-radius: 4px;
@@ -771,28 +820,21 @@ body {
   white-space: nowrap;
 }
 
-.status-danger .gauge-badge {
-  background: #dc2626;
-  color: #ffffff;
-}
-
+.status-danger .gauge-badge { background: #dc2626; color: #ffffff; }
 .status-high .gauge-badge,
-.status-caution .gauge-badge {
-  background: #d97706;
-  color: #ffffff;
-}
+.status-caution .gauge-badge { background: #d97706; color: #ffffff; }
 
 .gauge-value-row {
   display: flex;
   align-items: baseline;
   justify-content: space-between;
-  gap: 6px;
-  margin: 5px 0 4px;
+  gap: 4px;
+  margin: 4px 0 3px;
 }
 
 .gauge-num {
   font-family: var(--font-mono);
-  font-size: 15px;
+  font-size: 14px;
   font-weight: 800;
   font-variant-numeric: tabular-nums;
   color: var(--by-ink);
@@ -800,13 +842,13 @@ body {
 
 .gauge-subnum {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 10px;
   color: var(--by-muted);
 }
 
 .meter-track {
   position: relative;
-  height: 8px;
+  height: 6.5px;
   border-radius: 999px;
   background: var(--by-subtle-bg);
   overflow: hidden;
@@ -816,17 +858,12 @@ body {
   height: 100%;
   border-radius: 999px;
   background: #059669;
-  transition: width 0.25s ease, background 0.25s ease;
+  transition: width 0.22s ease, background 0.22s ease;
 }
 
 .meter-fill.fill-caution,
-.meter-fill.fill-high {
-  background: #d97706;
-}
-
-.meter-fill.fill-danger {
-  background: #dc2626;
-}
+.meter-fill.fill-high { background: #d97706; }
+.meter-fill.fill-danger { background: #dc2626; }
 
 .meter-tick {
   position: absolute;
@@ -837,22 +874,16 @@ body {
   opacity: 0.45;
 }
 
-.gauge-foot {
-  margin-top: 4px;
-  font-size: 10px;
-  color: var(--by-muted);
-  white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
-}
-
 /* ==========================================================================
-   Right Column: Clinical Conflict Breakdown & Safe Action Dossier
+   Right Column: 1-Click Auto-Fix Console & Visual Telemetry Cards
    ========================================================================== */
 .triage-banner {
-  padding: 12px 14px;
+  padding: 10px 12px;
   border-bottom: 1px solid var(--by-border);
   flex-shrink: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
 }
 
 .triage-banner.level-critical {
@@ -872,122 +903,138 @@ body {
 }
 
 .triage-title {
-  font-size: 13.5px;
+  font-size: 12.8px;
   font-weight: 800;
   color: var(--by-ink);
-  margin-bottom: 4px;
 }
 
-.triage-desc {
-  font-size: 11.5px;
-  line-height: 1.5;
-  color: var(--by-ink-secondary);
-  margin: 0;
+.autofix-primary-btn {
+  width: 100%;
+  border: none;
+  border-radius: 7px;
+  background: linear-gradient(135deg, #059669, #047857);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 800;
+  padding: 7.5px 10px;
+  cursor: pointer;
+  box-shadow: 0 3px 10px rgba(5, 150, 105, 0.25);
+  transition: transform 0.14s ease, opacity 0.14s ease;
+}
+
+.autofix-primary-btn:hover {
+  transform: translateY(-1px);
+  opacity: 0.96;
 }
 
 .dossier-scroll {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 12px 14px 20px;
+  padding: 10px 11px 16px;
   display: flex;
   flex-direction: column;
-  gap: 10px;
+  gap: 8px;
 }
 
-.preset-story-box {
-  background: var(--by-subtle-bg);
-  border-left: 3.5px solid #dc2626;
-  border-radius: 8px;
-  padding: 9px 11px;
-  font-size: 11.5px;
-  line-height: 1.55;
-  color: var(--by-ink-secondary);
-}
-
-.preset-story-box strong {
-  display: block;
-  color: var(--by-crimson);
-  margin-bottom: 2px;
-}
-
-/* Hidden Western X-Ray Card */
+/* Visual Hidden-Ingredient Breakdown Bars (Zero Prose!) */
 .xray-dossier-card {
   background: var(--by-violet-tint);
   border: 1px solid var(--by-violet-border);
-  border-radius: 10px;
-  padding: 10px 12px;
+  border-radius: 9px;
+  padding: 8px 10px;
 }
 
 .xray-dossier-title {
-  font-size: 12.5px;
+  font-size: 11.5px;
   font-weight: 800;
   color: var(--by-violet);
-  margin-bottom: 6px;
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
+  margin-bottom: 5px;
 }
 
 .xray-item-row {
   background: var(--by-card-bg);
   border: 1px solid var(--by-border);
   border-radius: 7px;
-  padding: 7px 9px;
-  margin-top: 6px;
+  padding: 6px 8px;
+  margin-top: 5px;
 }
 
 .xray-item-row h4 {
-  margin: 0 0 3px;
-  font-size: 12px;
+  margin: 0 0 5px;
+  font-size: 11.8px;
   color: var(--by-ink);
   display: flex;
   align-items: center;
   justify-content: space-between;
+  gap: 4px;
 }
 
-.xray-facade {
+.ing-bar-grid {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+}
+
+.ing-bar-chip {
+  position: relative;
+  overflow: hidden;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 2.5px 7px;
+  border-radius: 5px;
+  border: 1px solid var(--by-violet-border);
+  background: var(--by-bg);
   font-size: 10.5px;
-  color: var(--by-muted);
-  margin-bottom: 3px;
-}
-
-.xray-reveal {
-  font-size: 11.5px;
   font-weight: 700;
-  color: var(--by-violet);
-  line-height: 1.45;
+  color: var(--by-ink);
+  white-space: nowrap;
 }
 
-/* Conflict Breakdown Card */
+.ing-bar-fill {
+  position: absolute;
+  left: 0;
+  top: 0;
+  bottom: 0;
+  background: rgba(124, 58, 237, 0.14);
+  pointer-events: none;
+}
+
+.ing-bar-chip strong {
+  font-family: var(--font-mono);
+  color: var(--by-violet);
+  position: relative;
+}
+
+.ing-bar-chip span {
+  position: relative;
+}
+
+/* Compact Actionable Conflict Cards */
 .conflict-card {
   background: var(--by-card-bg);
   border: 1px solid var(--by-border-strong);
   border-left: 4px solid #dc2626;
-  border-radius: 10px;
-  padding: 10px 12px;
+  border-radius: 9px;
+  padding: 8px 10px;
 }
 
-.conflict-card.sev-high {
-  border-left-color: #ea580c;
-}
-
-.conflict-card.sev-moderate {
-  border-left-color: #d97706;
-}
+.conflict-card.sev-high { border-left-color: #ea580c; }
+.conflict-card.sev-moderate { border-left-color: #d97706; }
 
 .conflict-badge-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 6px;
-  margin-bottom: 5px;
+  margin-bottom: 4px;
 }
 
 .conflict-badge {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 800;
-  padding: 2px 7px;
+  padding: 1.5px 6px;
   border-radius: 4px;
   background: var(--by-crimson-tint);
   color: var(--by-crimson);
@@ -1000,80 +1047,100 @@ body {
 }
 
 .conflict-card h3 {
-  margin: 0 0 6px;
-  font-size: 13px;
-  line-height: 1.4;
+  margin: 0 0 5px;
+  font-size: 12px;
+  line-height: 1.35;
   color: var(--by-ink);
 }
 
 .involved-pills {
   display: flex;
   flex-wrap: wrap;
-  gap: 4px;
-  margin-bottom: 7px;
+  gap: 3.5px;
+  margin-bottom: 6px;
 }
 
 .involved-pills span {
-  font-size: 10.5px;
+  font-size: 10px;
   font-weight: 700;
-  padding: 1.5px 6px;
+  padding: 1.5px 5.5px;
   border-radius: 4px;
   background: var(--by-subtle-bg);
   color: var(--by-ink);
 }
 
-.conflict-detail {
-  font-size: 11.5px;
-  line-height: 1.55;
-  color: var(--by-ink-secondary);
-  margin: 0 0 6px;
-}
-
-.safe-action-box {
-  background: var(--by-emerald-tint);
-  border: 1px solid var(--by-emerald-border);
-  border-radius: 7px;
-  padding: 7px 9px;
-  font-size: 11.5px;
-  line-height: 1.5;
-  color: var(--by-ink);
-}
-
-.safe-action-box strong {
-  color: var(--by-emerald);
+.card-quick-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 5px;
+  margin-bottom: 5px;
 }
 
 .swap-action-btn {
-  margin-top: 7px;
-  width: 100%;
+  flex: 1;
   border: 1px solid var(--by-emerald);
   background: #059669;
   color: #ffffff;
-  font-size: 11.5px;
+  font-size: 11px;
   font-weight: 800;
-  padding: 6px 10px;
+  padding: 5px 8px;
   border-radius: 6px;
   cursor: pointer;
-  transition: opacity 0.15s ease;
 }
 
-.swap-action-btn:hover {
-  opacity: 0.92;
+.swap-action-btn.btn-secondary-fix {
+  background: var(--by-emerald-tint);
+  color: var(--by-emerald);
+}
+
+/* Collapsible Pharmacology Details Drawer */
+.by-details {
+  margin-top: 4px;
+  border-top: 1px dashed var(--by-border);
+  padding-top: 4px;
+}
+
+.by-details summary {
+  font-size: 10.5px;
+  font-weight: 700;
+  color: var(--by-muted);
+  cursor: pointer;
+  user-select: none;
+}
+
+.by-details summary:hover {
+  color: var(--by-ink);
+}
+
+.by-details-body {
+  margin-top: 5px;
+  font-size: 11px;
+  line-height: 1.5;
+  color: var(--by-ink-secondary);
 }
 
 .clinical-disclaimer {
   margin-top: auto;
-  padding: 9px 10px;
-  border-radius: 8px;
+  padding: 6px 9px;
+  border-radius: 7px;
   background: var(--by-subtle-bg);
   border: 1px solid var(--by-border);
-  font-size: 10.5px;
-  line-height: 1.5;
+  font-size: 10px;
   color: var(--by-muted);
 }
 
+.clinical-disclaimer summary {
+  cursor: pointer;
+  font-weight: 700;
+}
+
+.clinical-disclaimer p {
+  margin: 5px 0 0;
+  line-height: 1.45;
+}
+
 /* ==========================================================================
-   Modals: Family Warning Poster & Interactive Quiz
+   Modals: Poster, Quiz & Add-OTC Contributor Wizard
    ========================================================================== */
 .modal-backdrop {
   position: fixed;
@@ -1084,10 +1151,6 @@ body {
   place-items: center;
   padding: 16px;
   z-index: 60;
-}
-
-.modal-backdrop[hidden] {
-  display: none !important;
 }
 
 .modal-dialog {
@@ -1104,26 +1167,22 @@ body {
 }
 
 .modal-header {
-  padding: 13px 18px;
+  padding: 12px 16px;
   border-bottom: 1px solid var(--by-border);
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 12px;
+  gap: 10px;
 }
 
-.modal-header h2 {
-  margin: 0;
-  font-size: 16px;
-  font-weight: 800;
-}
+.modal-header h2 { margin: 0; font-size: 15.5px; font-weight: 800; }
 
 .modal-close {
   border: 1px solid var(--by-border-strong);
   background: var(--by-bg);
   color: var(--by-ink);
-  width: 30px;
-  height: 30px;
+  width: 28px;
+  height: 28px;
   border-radius: 7px;
   font-size: 16px;
   cursor: pointer;
@@ -1133,7 +1192,7 @@ body {
   flex: 1;
   min-height: 0;
   overflow-y: auto;
-  padding: 16px 18px;
+  padding: 15px 17px;
 }
 
 .poster-toolbar {
@@ -1143,19 +1202,19 @@ body {
   justify-content: space-between;
   gap: 10px;
   margin-bottom: 12px;
-  padding: 10px 12px;
+  padding: 9px 11px;
   background: var(--by-subtle-bg);
   border-radius: 9px;
 }
 
 .poster-toolbar input {
-  padding: 6px 10px;
+  padding: 5px 9px;
   border-radius: 6px;
   border: 1px solid var(--by-border-strong);
   background: var(--by-card-bg);
   color: var(--by-ink);
-  font-size: 12.5px;
-  width: 190px;
+  font-size: 12px;
+  width: 170px;
 }
 
 .poster-preview-frame {
@@ -1168,13 +1227,12 @@ body {
 
 .poster-preview-frame svg {
   width: 100%;
-  max-width: 540px;
+  max-width: 520px;
   height: auto;
   border-radius: 8px;
   box-shadow: 0 8px 24px rgba(15, 23, 42, 0.16);
 }
 
-/* Scenario Quiz Styles */
 .quiz-progress {
   display: flex;
   align-items: center;
@@ -1185,261 +1243,112 @@ body {
   margin-bottom: 10px;
 }
 
-.quiz-question-title {
-  font-size: 16px;
-  font-weight: 800;
-  line-height: 1.5;
-  margin: 0 0 14px;
-  color: var(--by-ink);
-}
-
-.quiz-options {
-  display: flex;
-  flex-direction: column;
-  gap: 8px;
-}
+.quiz-question-title { font-size: 15.5px; font-weight: 800; line-height: 1.45; margin: 0 0 12px; }
+.quiz-options { display: flex; flex-direction: column; gap: 8px; }
 
 .quiz-opt-btn {
   text-align: left;
-  padding: 11px 14px;
-  border-radius: 9px;
+  padding: 10px 13px;
+  border-radius: 8px;
   border: 1.5px solid var(--by-border-strong);
   background: var(--by-card-bg);
   color: var(--by-ink);
-  font-size: 13px;
+  font-size: 12.8px;
   font-weight: 600;
-  line-height: 1.45;
   cursor: pointer;
-  transition: border-color 0.15s ease, background 0.15s ease;
 }
 
-.quiz-opt-btn:hover:not(:disabled) {
-  border-color: var(--by-blue);
-}
-
-.quiz-opt-btn.is-correct {
-  border-color: #059669;
-  background: var(--by-emerald-tint);
-}
-
-.quiz-opt-btn.is-wrong {
-  border-color: #dc2626;
-  background: var(--by-crimson-tint);
-}
+.quiz-opt-btn.is-correct { border-color: #059669; background: var(--by-emerald-tint); }
+.quiz-opt-btn.is-wrong { border-color: #dc2626; background: var(--by-crimson-tint); }
 
 .quiz-feedback {
-  margin-top: 14px;
-  padding: 12px 14px;
-  border-radius: 10px;
+  margin-top: 12px;
+  padding: 10px 12px;
+  border-radius: 9px;
   background: var(--by-subtle-bg);
   border-left: 4px solid var(--by-emerald);
-  font-size: 12.5px;
-  line-height: 1.6;
+  font-size: 12px;
+  line-height: 1.55;
 }
 
 .quiz-footer-btns {
-  margin-top: 14px;
+  margin-top: 12px;
   display: flex;
   justify-content: space-between;
   flex-wrap: wrap;
   gap: 8px;
 }
 
-/* ==========================================================================
-   Zero-Code "Add OTC Medicine" Contributor Wizard
-   ========================================================================== */
-.contrib-grid {
-  display: grid;
-  grid-template-columns: 1.05fr 0.95fr;
-  gap: 16px;
-}
-
-.contrib-form {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
-.contrib-row-2 {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 8px;
-}
-
-.contrib-field label {
-  display: block;
-  font-size: 11.5px;
-  font-weight: 800;
-  color: var(--by-ink-secondary);
-  margin-bottom: 4px;
-}
-
-.contrib-field input,
-.contrib-field select,
-.contrib-field textarea {
+.contrib-grid { display: grid; grid-template-columns: 1.05fr 0.95fr; gap: 15px; }
+.contrib-form { display: flex; flex-direction: column; gap: 9px; }
+.contrib-row-2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
+.contrib-field label { display: block; font-size: 11px; font-weight: 800; color: var(--by-ink-secondary); margin-bottom: 3px; }
+.contrib-field input, .contrib-field select {
   width: 100%;
-  padding: 7px 9px;
-  border-radius: 7px;
+  padding: 6px 8px;
+  border-radius: 6px;
   border: 1px solid var(--by-border-strong);
   background: var(--by-bg);
   color: var(--by-ink);
   font-size: 12px;
-  font-family: inherit;
 }
-
 .mol-picker-box {
   border: 1px solid var(--by-border);
   border-radius: 8px;
-  padding: 8px;
-  max-height: 210px;
+  padding: 7px;
+  max-height: 200px;
   overflow-y: auto;
   background: var(--by-bg);
   display: flex;
   flex-direction: column;
-  gap: 5px;
+  gap: 4px;
 }
-
 .mol-pick-row {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 8px;
-  padding: 4px 6px;
-  border-radius: 6px;
+  gap: 6px;
+  padding: 3.5px 6px;
+  border-radius: 5px;
   background: var(--by-card-bg);
   border: 1px solid var(--by-border);
-  font-size: 11.5px;
-}
-
-.mol-pick-row label {
-  display: flex;
-  align-items: center;
-  gap: 6px;
-  font-weight: 700;
-  cursor: pointer;
-  margin: 0;
-}
-
-.mol-pick-amt {
-  display: flex;
-  align-items: center;
-  gap: 4px;
-  font-family: var(--font-mono);
   font-size: 11px;
 }
-
-.mol-pick-amt input {
-  width: 68px;
-  padding: 3px 6px;
-  border-radius: 5px;
-  border: 1px solid var(--by-border-strong);
-  background: var(--by-bg);
-  color: var(--by-ink);
-  font-family: var(--font-mono);
-  font-size: 11.5px;
-}
-
-.contrib-preview-col {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-
+.mol-pick-row label { display: flex; align-items: center; gap: 5px; font-weight: 700; cursor: pointer; margin: 0; }
+.mol-pick-amt { display: flex; align-items: center; gap: 4px; font-family: var(--font-mono); font-size: 10.5px; }
+.mol-pick-amt input { width: 64px; padding: 2.5px 5px; border-radius: 4px; border: 1px solid var(--by-border-strong); background: var(--by-bg); color: var(--by-ink); font-family: var(--font-mono); }
+.contrib-preview-col { display: flex; flex-direction: column; gap: 9px; }
 .contrib-code-preview {
   flex: 1;
-  min-height: 250px;
-  max-height: 340px;
+  min-height: 240px;
+  max-height: 330px;
   margin: 0;
-  padding: 12px;
-  border-radius: 9px;
+  padding: 11px;
+  border-radius: 8px;
   background: #0f172a;
   color: #e2e8f0;
   font-family: var(--font-mono);
-  font-size: 11.5px;
+  font-size: 11px;
   line-height: 1.45;
   overflow: auto;
-  border: 1px solid #334155;
 }
+.contrib-actions-stack { display: flex; flex-direction: column; gap: 6px; }
 
-.contrib-actions-stack {
-  display: flex;
-  flex-direction: column;
-  gap: 7px;
-}
-
-@media (max-width: 780px) {
-  .contrib-grid,
-  .contrib-row-2 {
-    grid-template-columns: 1fr;
-  }
-}
-
-/* ==========================================================================
-   Responsive Mobile Layout (<= 900px)
-   ========================================================================== */
+/* Responsive Mobile Layout */
 @media (max-width: 1120px) {
-  .workspace-grid {
-    grid-template-columns: 290px minmax(0, 1fr) 320px;
-  }
-  .gauges-deck {
-    grid-template-columns: 1fr 1fr;
-  }
+  .workspace-grid { grid-template-columns: 268px minmax(0, 1fr) 296px; }
+  .gauges-deck { grid-template-columns: 1fr 1fr; }
 }
 
 @media (max-width: 900px) {
-  html,
-  body,
-  .app-shell {
-    height: auto;
-    min-height: 100dvh;
-    overflow-y: auto;
-  }
-
-  .topbar {
-    height: auto;
-    padding: 10px 12px;
-    flex-wrap: wrap;
-  }
-
-  .topbar-controls {
-    width: 100%;
-    overflow-x: auto;
-    padding-bottom: 2px;
-  }
-
-  .workspace-grid {
-    display: flex;
-    flex-direction: column;
-    overflow: visible;
-  }
-
-  .col-center {
-    order: 1;
-  }
-
-  .col-dossier {
-    order: 2;
-    border-left: none;
-    border-top: 1px solid var(--by-border);
-  }
-
-  .col-cabinet {
-    order: 3;
-    border-right: none;
-    border-top: 1px solid var(--by-border);
-  }
-
-  .radar-host-wrap {
-    height: 390px;
-    flex: none;
-  }
-
-  .cabinet-list,
-  .dossier-scroll {
-    max-height: 460px;
-  }
-
-  .gauges-deck {
-    grid-template-columns: 1fr;
-  }
+  html, body, .app-shell { height: auto; min-height: 100dvh; overflow-y: auto; }
+  .topbar { height: auto; padding: 9px 11px; flex-wrap: wrap; }
+  .topbar-controls { width: 100%; overflow-x: auto; padding-bottom: 2px; }
+  .workspace-grid { display: flex; flex-direction: column; overflow: visible; }
+  .col-center { order: 1; }
+  .col-dossier { order: 2; border-left: none; border-top: 1px solid var(--by-border); }
+  .col-cabinet { order: 3; border-right: none; border-top: 1px solid var(--by-border); }
+  .radar-host-wrap { height: 370px; flex: none; }
+  .cabinet-list, .dossier-scroll { max-height: 440px; }
+  .gauges-deck, .contrib-grid, .contrib-row-2 { grid-template-columns: 1fr; }
 }

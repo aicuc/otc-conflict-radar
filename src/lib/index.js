@@ -27,6 +27,8 @@ export {
   getMoleculeById,
   normalizeTrayInput,
   evaluateMedicationTray,
+  pruneMoleculeDuplicates,
+  computeAutoFixTray,
   buildCabinetPosterSummary
 } from '../data/index.js';
 

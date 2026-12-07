@@ -17,6 +17,8 @@ const {
   TRAGEDY_PRESETS,
   QUIZ_QUESTIONS,
   evaluateMedicationTray,
+  pruneMoleculeDuplicates,
+  computeAutoFixTray,
   generateCabinetPosterSvg,
   OtcConflictRadarElement,
   registerOtcConflictRadar
@@ -169,6 +171,50 @@ test('Montmorillonite 2h Physical Adsorption & Milk/Calcium Cation Chelation Ale
   // Tetracycline + Milk also triggers chelation
   const doxy = evaluateMedicationTray(['doxycycline', 'milk-calcium']);
   assert.ok(doxy.conflicts.some((c) => c.id === 'cation-chelation-antibiotic'));
+
+  // Spacing >= 2.0h dynamically resolves physical adsorption & chelation traps!
+  const spacedSafe = evaluateMedicationTray(['montmorillonite', 'levofloxacin', 'milk-calcium'], {
+    spacingHours: 2.5
+  });
+  assert.equal(spacedSafe.overallRisk.level, 'safe');
+  assert.equal(spacedSafe.gauges.redline.hasSpacingTrap, false);
+  assert.equal(spacedSafe.spacingSimulation.verdictStatus, 'resolved');
+  assert.equal(spacedSafe.spacingSimulation.resolvedCount, 2);
+  assert.ok(spacedSafe.contraindicatedBridges.every((b) => b.severity === 'resolved'));
+
+  // Conversely, Disulfiram & CYP3A4 Grapefruit locks stay CRITICAL even at 12h spacing!
+  const dis12h = evaluateMedicationTray(['cefixime', 'huoxiang-water'], { spacingHours: 12 });
+  assert.equal(dis12h.overallRisk.level, 'critical');
+  assert.equal(dis12h.spacingSimulation.verdictStatus, 'locked');
+
+  const gfj12h = evaluateMedicationTray(['atorvastatin', 'grapefruit'], { spacingHours: 12 });
+  assert.equal(gfj12h.overallRisk.level, 'critical');
+  assert.equal(gfj12h.spacingSimulation.verdictStatus, 'locked');
+  assert.equal(gfj12h.spacingSimulation.curve24h.points.length, 97);
+});
+
+test('1-Click Auto-Fix & Molecule Duplicate Pruner resolve every tragedy preset to safe', () => {
+  // Prune APAP duplicates keeps single-ingredient Tylenol ER over multi-ingredient cold teas
+  const pruned = pruneMoleculeDuplicates(
+    ['999-ganmaoling', 'vc-yinqiao', 'tylenol-er'],
+    'apap'
+  );
+  assert.equal(pruned.length, 1);
+  assert.equal(pruned[0].id, 'tylenol-er');
+
+  // Verify computeAutoFixTray resolves all 8 presets cleanly to overallRisk === 'safe'
+  for (const preset of TRAGEDY_PRESETS) {
+    const fixed = computeAutoFixTray(preset.tray, { population: preset.population });
+    const afterEv = evaluateMedicationTray(fixed.tray, {
+      population: preset.population,
+      spacingHours: fixed.spacingHours
+    });
+    assert.equal(
+      afterEv.overallRisk.level,
+      'safe',
+      `Auto-fix on preset "${preset.id}" should reach safe level, got ${afterEv.overallRisk.level}`
+    );
+  }
 });
 
 test('NSAID GI Bleeding, Drowsiness Driving Ban, Sputum Plug & Pressor Alerts', () => {

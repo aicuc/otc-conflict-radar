@@ -1,6 +1,7 @@
 /**
- * BianYao (辨药) — Standalone Application Controller (v1.1.0 Global Flagship Edition)
- * Features: Live EN/ZH i18n, URL Deep-Link Tray Sharing, Contributor Wizard, Poster & Quiz.
+ * BianYao (辨药) v1.2.0 — Tactile Canvas & Metabolism Timeline Controller
+ * Minimal prose, maximal hands-on interaction: Drag-Drop tiles, on-canvas steppers,
+ * molecule spotlight locking, 1-click Auto-Fix, and 0h-12h PK Curve Simulator.
  */
 
 import {
@@ -18,10 +19,13 @@ import {
   localizeQuizQuestion,
   normalizeTrayInput,
   evaluateMedicationTray,
+  pruneMoleculeDuplicates,
+  computeAutoFixTray,
   getMedicationById
 } from './data/index.js';
-import { BipartiteRadar } from './radar/bipartite-radar.js';
+import { BipartiteRadar, playTactilePop } from './radar/bipartite-radar.js';
 import { RADAR_STAGE_CSS } from './radar/radar-styles.js';
+import { MetabolismTimeline } from './radar/pk-timeline.js';
 import { generateCabinetPosterSvg, renderSvgToPngBlob } from './radar/poster-generator.js';
 
 const REPO_URL = 'https://github.com/aicuc/otc-conflict-radar';
@@ -69,7 +73,6 @@ function loadStorageJson(key, fallback) {
   }
 }
 
-// Parse URL query parameters (`?tray=...&lang=en&pop=adult&preset=...`)
 function readInitialUrlState() {
   const params = new URLSearchParams(window.location.search);
   const urlLang = params.get('lang');
@@ -78,6 +81,7 @@ function readInitialUrlState() {
   const popParam = params.get('pop');
   const population = ['adult', 'liver_sensitive', 'child'].includes(popParam) ? popParam : 'adult';
   const childWeightKg = Math.max(8, Math.min(45, Number(params.get('weight')) || 20));
+  const spacingHours = Math.max(0, Math.min(12, Number(params.get('spacing')) || 0));
 
   let activePresetId = TRAGEDY_PRESETS[0].id;
   let tray = TRAGEDY_PRESETS[0].tray.map((t) => ({ ...t }));
@@ -104,7 +108,7 @@ function readInitialUrlState() {
     }
   }
 
-  return { lang, population, childWeightKg, activePresetId, tray };
+  return { lang, population, childWeightKg, spacingHours, activePresetId, tray };
 }
 
 const initUrl = readInitialUrlState();
@@ -116,8 +120,10 @@ const state = {
   activeCategory: 'all',
   population: initUrl.population,
   childWeightKg: initUrl.childWeightKg,
+  spacingHours: initUrl.spacingHours,
   xrayMode: true,
   activePresetId: initUrl.activePresetId,
+  lockedFocus: null,
   tray: initUrl.tray,
   bookmarkedIds: new Set(loadStorageJson(STORAGE_KEYS.cabinet, DEFAULT_BOOKMARKED_CABINET)),
   familyTitle: loadStorage(STORAGE_KEYS.familyTitle, '爸妈常备药箱'),
@@ -135,7 +141,7 @@ const state = {
     doseSpec: '1 tablet',
     defaultDailyDoses: 3,
     isTcmWithWestern: false,
-    hiddenWesternReveal: 'Contains Acetaminophen 325mg + Dextromethorphan 10mg + Decongestant 5mg',
+    hiddenWesternReveal: 'Acetaminophen 325mg + Dextromethorphan 10mg + Decongestant 5mg',
     molecules: {
       apap: { checked: true, amount: 325 },
       dextromethorphan: { checked: true, amount: 10 },
@@ -171,13 +177,13 @@ function buildShareableUrl() {
   else url.searchParams.delete('tray');
 
   url.searchParams.set('lang', state.lang);
+  if (state.spacingHours > 0) url.searchParams.set('spacing', String(state.spacingHours));
+  else url.searchParams.delete('spacing');
+
   if (state.population !== 'adult') {
     url.searchParams.set('pop', state.population);
-    if (state.population === 'child') {
-      url.searchParams.set('weight', String(state.childWeightKg));
-    } else {
-      url.searchParams.delete('weight');
-    }
+    if (state.population === 'child') url.searchParams.set('weight', String(state.childWeightKg));
+    else url.searchParams.delete('weight');
   } else {
     url.searchParams.delete('pop');
     url.searchParams.delete('weight');
@@ -188,10 +194,9 @@ function buildShareableUrl() {
 
 function syncUrlBar() {
   try {
-    const nextUrl = buildShareableUrl();
-    window.history.replaceState(null, '', nextUrl);
+    window.history.replaceState(null, '', buildShareableUrl());
   } catch {
-    // ignore file:// history restrictions
+    // ignore
   }
 }
 
@@ -199,7 +204,6 @@ function syncUrlBar() {
 const dom = {
   brandTitleText: document.getElementById('brandTitleText'),
   brandSubCnText: document.getElementById('brandSubCnText'),
-  brandSubEnText: document.getElementById('brandSubEnText'),
   popAdultBtn: document.getElementById('popAdultBtn'),
   popLiverBtn: document.getElementById('popLiverBtn'),
   popChildBtn: document.getElementById('popChildBtn'),
@@ -218,18 +222,21 @@ const dom = {
   cabinetCountPill: document.getElementById('cabinetCountPill'),
   cabinetList: document.getElementById('cabinetList'),
   presetsBar: document.getElementById('presetsBar'),
-  activeTrayItems: document.getElementById('activeTrayItems'),
   xrayToggleBtn: document.getElementById('xrayToggleBtn'),
   bookmarkTrayBtn: document.getElementById('bookmarkTrayBtn'),
   clearTrayBtn: document.getElementById('clearTrayBtn'),
   radarStageHost: document.getElementById('radarStageHost'),
+  spacingTitleLabel: document.getElementById('spacingTitleLabel'),
+  spacingSlider: document.getElementById('spacingSlider'),
+  spacingHourReadout: document.getElementById('spacingHourReadout'),
+  spacingQuickBtns: document.getElementById('spacingQuickBtns'),
+  spacingVerdictBadge: document.getElementById('spacingVerdictBadge'),
+  pkTimelineCanvas: document.getElementById('pkTimelineCanvas'),
   gaugesDeck: document.getElementById('gaugesDeck'),
   triageBanner: document.getElementById('triageBanner'),
   dossierScroll: document.getElementById('dossierScroll'),
   posterToggleBtn: document.getElementById('posterToggleBtn'),
   posterModal: document.getElementById('posterModal'),
-  posterModalTitle: document.getElementById('posterModalTitle'),
-  posterTitleLabel: document.getElementById('posterTitleLabel'),
   posterFamilyInput: document.getElementById('posterFamilyInput'),
   posterCabinetStat: document.getElementById('posterCabinetStat'),
   posterPreviewHost: document.getElementById('posterPreviewHost'),
@@ -250,7 +257,27 @@ const radar = new BipartiteRadar(dom.radarStageHost, {
   xrayMode: state.xrayMode,
   onPickPreset(presetId) {
     applyPreset(presetId);
+  },
+  onDropItem(itemId) {
+    addItemToTray(itemId);
+  },
+  onDoseChange(itemId, nextDoses) {
+    setItemDailyDoses(itemId, nextDoses);
+  },
+  onRemoveItem(itemId) {
+    removeItemFromTray(itemId);
+  },
+  onPruneMolecule(molId) {
+    pruneByMolecule(molId);
+  },
+  onNodeSelect(pinned) {
+    state.lockedFocus = pinned;
   }
+});
+
+const timeline = new MetabolismTimeline(dom.pkTimelineCanvas, {
+  theme: state.theme,
+  lang: state.lang
 });
 
 function applyTheme(theme) {
@@ -260,6 +287,7 @@ function applyTheme(theme) {
   const t = txt();
   dom.nightModeBtn.textContent = state.theme === 'night' ? t.btnNightOff : t.btnNightOn;
   radar.setTheme(state.theme);
+  timeline.setTheme(state.theme);
   try {
     localStorage.setItem(STORAGE_KEYS.theme, state.theme);
   } catch {
@@ -271,6 +299,7 @@ function setLanguage(lang) {
   state.lang = lang === 'en' ? 'en' : 'zh';
   document.documentElement.lang = state.lang === 'en' ? 'en' : 'zh-CN';
   radar.setLang(state.lang);
+  timeline.setLang(state.lang);
   try {
     localStorage.setItem(STORAGE_KEYS.lang, state.lang);
   } catch {
@@ -283,8 +312,7 @@ function renderStaticChromeText() {
   const t = txt();
   const isEn = state.lang === 'en';
   dom.brandTitleText.textContent = t.brandTitle;
-  dom.brandSubCnText.textContent = t.brandSubCn;
-  dom.brandSubEnText.textContent = t.brandSubEn;
+  dom.brandSubCnText.textContent = isEn ? '· Household OTC Conflict Radar' : '· 家庭药箱冲突与隐形西药雷达';
   dom.popAdultBtn.textContent = t.popAdult;
   dom.popLiverBtn.textContent = t.popLiver;
   dom.popChildBtn.textContent = t.popChild;
@@ -299,40 +327,60 @@ function renderStaticChromeText() {
   dom.xrayToggleBtn.textContent = state.xrayMode ? t.xrayOn : t.xrayOff;
   dom.bookmarkTrayBtn.textContent = t.saveTrayToCabinet;
   dom.clearTrayBtn.textContent = t.clearTray;
-  dom.quizModalTitle.textContent = isEn
-    ? '💊 Household Medication Safety Quiz (8 Scenarios)'
-    : '💊 家庭高频「混吃避坑」实战测验';
+  dom.spacingTitleLabel.textContent = t.spacingTitle;
+  dom.quizModalTitle.textContent = isEn ? '💊 Household OTC Safety Quiz' : '💊 家庭高频「混吃避坑」实战测验';
   dom.contributeModalTitle.textContent = isEn
-    ? '➕ Add OTC Medicine Wizard · Fork or Open Issue in 1 Click'
-    : '➕ 零代码补充常备药向导 · 一键生成 JSON / Fork PR / 提交 Issue';
+    ? '➕ Add OTC Medicine · 1-Click JSON / Fork / Issue'
+    : '➕ 零代码补充常备药向导 · 一键 JSON / Fork / Issue';
 }
 
 function applyPreset(presetId) {
   const preset = TRAGEDY_PRESETS.find((p) => p.id === presetId);
   if (!preset) return;
   state.activePresetId = preset.id;
+  state.spacingHours = 0;
   state.tray = preset.tray.map((t) => ({ ...t }));
   if (preset.population) state.population = preset.population;
+  playTactilePop(520, 0.04);
   renderAll();
 }
 
-function toggleTrayItem(itemId) {
-  const idx = state.tray.findIndex((t) => t.id === itemId);
+function addItemToTray(itemId) {
+  if (state.tray.some((t) => t.id === itemId)) {
+    renderAll();
+    return;
+  }
+  if (state.tray.length >= MAX_TRAY_ITEMS) {
+    showToast(txt().toastMaxTray);
+    return;
+  }
+  const med = getMedicationById(itemId);
+  if (!med) return;
   state.activePresetId = null;
+  state.tray.push({
+    id: itemId,
+    dailyDoses: med.defaultDailyDoses || 2
+  });
+  renderAll();
+}
+
+function removeItemFromTray(itemId) {
+  const idx = state.tray.findIndex((t) => t.id === itemId);
   if (idx >= 0) {
     state.tray.splice(idx, 1);
-  } else {
-    if (state.tray.length >= MAX_TRAY_ITEMS) {
-      showToast(txt().toastMaxTray);
-      return;
-    }
-    const med = getMedicationById(itemId);
-    state.tray.push({
-      id: itemId,
-      dailyDoses: med?.defaultDailyDoses || 2
-    });
+    state.activePresetId = null;
+    renderAll();
   }
-  renderAll();
+}
+
+function toggleTrayItem(itemId) {
+  if (state.tray.some((t) => t.id === itemId)) {
+    playTactilePop(360, 0.035);
+    removeItemFromTray(itemId);
+  } else {
+    playTactilePop(560, 0.045);
+    addItemToTray(itemId);
+  }
 }
 
 function setItemDailyDoses(itemId, doses) {
@@ -357,11 +405,35 @@ function swapTrayItem(fromId, toId) {
       dailyDoses: rawMed.defaultDailyDoses || 1
     };
   }
-  showToast(
-    state.lang === 'en'
-      ? `Swapped to safe alternative: ${locMed.name}`
-      : `已替换为安全对照：${locMed.name}`
-  );
+  playTactilePop(680, 0.06);
+  showToast(state.lang === 'en' ? `Swapped: ${locMed.name}` : `已安全替换：${locMed.name}`);
+  renderAll();
+}
+
+function pruneByMolecule(molId) {
+  state.tray = pruneMoleculeDuplicates(state.tray, molId);
+  state.activePresetId = null;
+  showToast(txt().toastPrunedMol);
+  renderAll();
+}
+
+function runAutoFixAll() {
+  const fixed = computeAutoFixTray(state.tray, {
+    population: state.population,
+    childWeightKg: state.childWeightKg,
+    spacingHours: state.spacingHours
+  });
+  state.tray = fixed.tray;
+  state.spacingHours = fixed.spacingHours;
+  state.activePresetId = null;
+  radar.clearSpotlight();
+  playTactilePop(740, 0.07);
+  showToast(txt().toastAutoFixed);
+  renderAll();
+}
+
+function setSpacingHours(val) {
+  state.spacingHours = Math.max(0, Math.min(12, Math.round(Number(val) * 2) / 2));
   renderAll();
 }
 
@@ -388,9 +460,7 @@ function renderCategoryPills() {
 function getFilteredMedications() {
   const q = state.searchQuery.trim().toLowerCase();
   return MEDICATION_ITEMS.filter((item) => {
-    if (state.activeCategory === 'bookmarked' && !state.bookmarkedIds.has(item.id)) {
-      return false;
-    }
+    if (state.activeCategory === 'bookmarked' && !state.bookmarkedIds.has(item.id)) return false;
     if (
       state.activeCategory !== 'all' &&
       state.activeCategory !== 'bookmarked' &&
@@ -425,16 +495,17 @@ function getFilteredMedications() {
   });
 }
 
+// Left Cabinet: Compact Draggable Pill Tiles (Zero Grey Paragraphs!)
 function renderCabinetList() {
   const t = txt();
   const isEn = state.lang === 'en';
   const filtered = getFilteredMedications();
-  dom.cabinetCountPill.textContent = `${filtered.length} / ${MEDICATION_ITEMS.length} ${t.countUnit}`;
+  dom.cabinetCountPill.textContent = `${filtered.length}/${MEDICATION_ITEMS.length}`;
   const selectedIds = new Set(state.tray.map((x) => x.id));
 
   if (filtered.length === 0) {
     dom.cabinetList.innerHTML = `
-      <div style="padding:28px 12px;text-align:center;color:var(--by-muted);font-size:12.5px;">
+      <div style="padding:22px 10px;text-align:center;color:var(--by-muted);font-size:12px;">
         ${escapeHtml(t.noSearchMatch)}
       </div>
     `;
@@ -448,42 +519,45 @@ function renderCabinetList() {
       const isBookmarked = state.bookmarkedIds.has(item.id);
       const bandColor = CATEGORY_COLOR_MAP.get(item.category) || '#2563eb';
       const apapIng = rawItem.ingredients.find((i) => i.moleculeId === 'apap');
+      const nsaidIng = rawItem.ingredients.find((i) => i.moleculeId === 'nsaid');
       const hasAlcohol = rawItem.ingredients.some((i) => i.moleculeId === 'ethanol');
 
+      const chips = [];
+      if (item.isTcmWithWestern) {
+        chips.push(`<span class="micro-tag tag-hidden-western">${isEn ? '⚠️HiddenDrug' : '⚠️含西药'}</span>`);
+      }
+      if (apapIng) {
+        chips.push(`<span class="micro-tag tag-apap">APAP ${apapIng.amount}mg</span>`);
+      } else if (nsaidIng) {
+        chips.push(`<span class="micro-tag">NSAID ${nsaidIng.amount}mg</span>`);
+      }
+      if (hasAlcohol) {
+        chips.push(`<span class="micro-tag tag-alcohol">${isEn ? '🍷Ethanol' : '🍷含醇'}</span>`);
+      }
+      if (chips.length === 0) {
+        chips.push(`<span class="micro-tag">${escapeHtml(item.otcBadge)}</span>`);
+      }
+
       return `
-        <div class="drug-card ${isSelected ? 'is-selected' : ''}"
+        <div class="drug-tile ${isSelected ? 'is-selected' : ''}"
+             draggable="true"
              data-card-id="${escapeHtml(item.id)}"
              style="--drug-band:${bandColor};">
-          <div class="drug-card-top">
-            <div class="drug-name">${escapeHtml(item.name)}</div>
-            <div class="drug-card-actions">
-              <button type="button"
-                      class="bookmark-btn ${isBookmarked ? 'is-bookmarked' : ''}"
-                      data-bookmark-id="${escapeHtml(item.id)}"
-                      title="${isBookmarked ? 'Remove bookmark' : 'Save to household cabinet'}">
-                ${isBookmarked ? '★' : '☆'}
-              </button>
-              <span class="select-pill">${isSelected ? escapeHtml(t.selectInTray) : escapeHtml(t.selectAdd)}</span>
+          <div class="tile-main">
+            <div class="tile-title-row">
+              <span class="drag-grip" aria-hidden="true">⠿</span>
+              <span class="drug-name" title="${escapeHtml(item.name)}">${escapeHtml(item.name)}</span>
             </div>
+            <div class="tile-chips">${chips.join('')}</div>
           </div>
-          <div class="drug-generic">${escapeHtml(item.genericName)} · ${t.singleDosePrefix} ${escapeHtml(item.doseSpec)}</div>
-          <div class="drug-tags">
-            <span class="micro-tag">${escapeHtml(item.otcBadge)}</span>
-            ${
-              item.isTcmWithWestern
-                ? `<span class="micro-tag tag-hidden-western">${isEn ? '⚠️ Hidden Western Drug' : '⚠️ 中成药含西药'}</span>`
-                : ''
-            }
-            ${
-              apapIng
-                ? `<span class="micro-tag tag-apap">APAP ${apapIng.amount}mg</span>`
-                : ''
-            }
-            ${
-              hasAlcohol
-                ? `<span class="micro-tag tag-alcohol">${isEn ? '🍷 Contains Ethanol' : '🍷 含乙醇酒精'}</span>`
-                : ''
-            }
+          <div class="tile-actions">
+            <button type="button"
+                    class="bookmark-btn ${isBookmarked ? 'is-bookmarked' : ''}"
+                    data-bookmark-id="${escapeHtml(item.id)}"
+                    title="Bookmark">
+              ${isBookmarked ? '★' : '☆'}
+            </button>
+            <span class="tile-add-btn">${isSelected ? escapeHtml(t.selectInTray) : escapeHtml(t.selectAdd)}</span>
           </div>
         </div>
       `;
@@ -508,46 +582,6 @@ function renderPresetsBar() {
     }).join('');
 }
 
-function renderActiveTray() {
-  const t = txt();
-  if (state.tray.length === 0) {
-    dom.activeTrayItems.innerHTML = `
-      <span style="font-size:12px;color:var(--by-muted);">
-        ${escapeHtml(t.emptyTrayHint)}
-      </span>
-    `;
-    return;
-  }
-
-  dom.activeTrayItems.innerHTML = state.tray
-    .map((entry) => {
-      const rawMed = getMedicationById(entry.id);
-      if (!rawMed) return '';
-      const med = localizeMedication(rawMed, state.lang);
-      const bandColor = CATEGORY_COLOR_MAP.get(med.category) || '#2563eb';
-      const doseBtns = [1, 2, 3, 4]
-        .map(
-          (d) => `
-            <button type="button"
-                    class="dose-btn ${entry.dailyDoses === d ? 'is-active' : ''}"
-                    data-tray-dose="${d}"
-                    data-tray-id="${escapeHtml(med.id)}"
-                    title="${d}x/day">${d}x</button>
-          `
-        )
-        .join('');
-
-      return `
-        <div class="tray-chip" style="--chip-band:${bandColor};">
-          <span class="tray-chip-name" title="${escapeHtml(med.name)}">${escapeHtml(med.name)}</span>
-          <div class="dose-stepper" role="group">${doseBtns}</div>
-          <button type="button" class="tray-remove-btn" data-remove-id="${escapeHtml(med.id)}" aria-label="Remove">×</button>
-        </div>
-      `;
-    })
-    .join('');
-}
-
 function renderPopulationControls() {
   const t = txt();
   dom.popBtns.forEach((btn) => {
@@ -557,6 +591,30 @@ function renderPopulationControls() {
   dom.childWeightLabel.textContent = `${t.childWeightPrefix} ${state.childWeightKg}kg`;
 }
 
+function renderSpacingDeck(evaluation) {
+  const t = txt();
+  const isEn = state.lang === 'en';
+  const sim = evaluation.spacingSimulation;
+
+  dom.spacingSlider.value = String(state.spacingHours);
+  dom.spacingHourReadout.textContent =
+    state.spacingHours === 0
+      ? t.spacingZeroTag
+      : isEn
+        ? `+${state.spacingHours}h Gap`
+        : `间隔 ${state.spacingHours}h`;
+
+  dom.spacingQuickBtns.querySelectorAll('[data-sp-hour]').forEach((btn) => {
+    btn.classList.toggle('is-active', Number(btn.dataset.spHour) === state.spacingHours);
+  });
+
+  dom.spacingVerdictBadge.className = `spacing-verdict-pill st-${sim.verdictStatus}`;
+  dom.spacingVerdictBadge.textContent = sim.verdictText;
+
+  timeline.update(sim);
+}
+
+// Compact 4 Telemetry Gauges (Zero Footnote Clutter!)
 function renderGauges(evaluation) {
   const t = txt();
   const isEn = state.lang === 'en';
@@ -572,44 +630,41 @@ function renderGauges(evaluation) {
         <span class="gauge-badge">${escapeHtml(apap.statusLabel)}</span>
       </div>
       <div class="gauge-value-row">
-        <span class="gauge-num">${apap.dailyDoseMg} <small style="font-size:10.5px;font-weight:600;">${isEn ? 'mg/d' : 'mg/日'}</small></span>
-        <span class="gauge-subnum">${escapeHtml(t.gaugeApapSub(apap.singleDoseMg, apap.redlineMg))}</span>
+        <span class="gauge-num">${apap.dailyDoseMg} <small style="font-size:10px;font-weight:600;">/${apap.redlineMg}mg</small></span>
+        <span class="gauge-subnum">${isEn ? '1x' : '单次'} ${apap.singleDoseMg}mg</span>
       </div>
       <div class="meter-track">
         <div class="meter-fill fill-${apap.status}" style="width:${apapFillPct}%;"></div>
         <div class="meter-tick" style="left:${cautionTickPct}%;"></div>
       </div>
-      <div class="gauge-foot">${escapeHtml(t.gaugeApapFoot(apap.populationLabel, apap.sourceCount))}</div>
     </div>
 
     <div class="gauge-card status-${drowsiness.status}">
       <div class="gauge-head">
         <span>${escapeHtml(t.gaugeDrowsyTitle)}</span>
-        <span class="gauge-badge">${escapeHtml(drowsiness.statusLabel)}</span>
+        <span class="gauge-badge">${escapeHtml(drowsiness.drivingBan ? t.gaugeDrowsyBan : t.badgeSafe)}</span>
       </div>
       <div class="gauge-value-row">
-        <span class="gauge-num">${drowsiness.score} <small style="font-size:10.5px;font-weight:600;">/ 100</small></span>
-        <span class="gauge-subnum">${escapeHtml(drowsiness.drivingBan ? t.gaugeDrowsyBan : t.gaugeDrowsyOk)}</span>
+        <span class="gauge-num">${drowsiness.score} <small style="font-size:10px;font-weight:600;">/100</small></span>
+        <span class="gauge-subnum">H1×${drowsiness.antihistamineCount}</span>
       </div>
       <div class="meter-track">
         <div class="meter-fill fill-${drowsiness.status}" style="width:${drowsiness.score}%;"></div>
       </div>
-      <div class="gauge-foot">${escapeHtml(t.gaugeDrowsyFoot(drowsiness.antihistamineCount))}</div>
     </div>
 
     <div class="gauge-card status-${giBleeding.status}">
       <div class="gauge-head">
         <span>${escapeHtml(t.gaugeGiTitle)}</span>
-        <span class="gauge-badge">${escapeHtml(giBleeding.statusLabel)}</span>
+        <span class="gauge-badge">${escapeHtml(giBleeding.nsaidCount >= 2 ? `${giBleeding.nsaidCount}x NSAID` : giBleeding.status === 'safe' ? t.badgeSafe : t.badgeCaution)}</span>
       </div>
       <div class="gauge-value-row">
-        <span class="gauge-num">${giBleeding.score} <small style="font-size:10.5px;font-weight:600;">/ 100</small></span>
-        <span class="gauge-subnum">NSAIDs: ${giBleeding.nsaidCount}</span>
+        <span class="gauge-num">${giBleeding.score} <small style="font-size:10px;font-weight:600;">/100</small></span>
+        <span class="gauge-subnum">NSAID×${giBleeding.nsaidCount}</span>
       </div>
       <div class="meter-track">
         <div class="meter-fill fill-${giBleeding.status}" style="width:${giBleeding.score}%;"></div>
       </div>
-      <div class="gauge-foot">${escapeHtml(t.gaugeGiFoot)}</div>
     </div>
 
     <div class="gauge-card status-${redline.status}">
@@ -618,49 +673,53 @@ function renderGauges(evaluation) {
         <span class="gauge-badge">${escapeHtml(redline.status === 'danger' ? t.badgeHighRisk : redline.status === 'caution' ? t.badgeCaution : t.badgeSafe)}</span>
       </div>
       <div class="gauge-value-row">
-        <span class="gauge-num" style="font-size:12px;font-family:var(--font-sans);">
+        <span class="gauge-num" style="font-size:11.5px;font-family:var(--font-sans);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">
           ${escapeHtml(redline.statusLabel)}
         </span>
       </div>
       <div class="meter-track">
         <div class="meter-fill fill-${redline.status}" style="width:${redline.status === 'danger' ? 100 : redline.status === 'caution' ? 60 : 8}%;"></div>
       </div>
-      <div class="gauge-foot">${escapeHtml(t.gaugeRedlineFoot)}</div>
     </div>
   `;
 }
 
+// Right Panel: 1-Click Auto-Fix Console + Visual Ingredient Bars + Collapsible Details
 function renderDossier(evaluation) {
   const t = txt();
   const isEn = state.lang === 'en';
-  const { overallRisk, conflicts, hiddenWesternItems, pediatricAlerts } = evaluation;
+  const { overallRisk, conflicts, hiddenWesternItems, pediatricAlerts, spacingSimulation } = evaluation;
 
   dom.triageBanner.className = `triage-banner level-${overallRisk.level}`;
+  const autoFixBtnHtml =
+    conflicts.length > 0
+      ? `<button type="button" class="autofix-primary-btn" id="autoFixAllBtn">${escapeHtml(t.autoFixAllBtn)} (${conflicts.length})</button>`
+      : '';
+
   dom.triageBanner.innerHTML = `
     <div class="triage-title">${escapeHtml(overallRisk.label)}</div>
-    <p class="triage-desc">${escapeHtml(overallRisk.summary)}</p>
+    ${autoFixBtnHtml}
   `;
 
   const blocks = [];
 
-  if (state.activePresetId) {
-    const rawPreset = TRAGEDY_PRESETS.find((p) => p.id === state.activePresetId);
-    if (rawPreset) {
-      const preset = localizePreset(rawPreset, state.lang);
+  // Resolved by >=2h Spacing Emerald Badge
+  if (spacingSimulation.resolvedRules.length > 0) {
+    for (const rr of spacingSimulation.resolvedRules) {
       blocks.push(`
-        <div class="preset-story-box">
-          <strong>${escapeHtml(t.presetStoryHeader)} ${escapeHtml(preset.hashtag)}</strong>
-          ${escapeHtml(preset.scenario)}
+        <div class="xray-item-row" style="border-color:var(--by-emerald);background:var(--by-emerald-tint);">
+          <div style="font-size:11.5px;font-weight:800;color:var(--by-emerald);">${escapeHtml(rr.label)}</div>
         </div>
       `);
     }
   }
 
+  // Pediatric Alerts (Compact)
   if (pediatricAlerts.length > 0) {
     const rows = pediatricAlerts
       .map(
         (p) =>
-          `<div style="margin-top:4px;font-size:11.5px;">• <strong>${escapeHtml(p.itemName)}</strong>: ${escapeHtml(p.message)}</div>`
+          `<div style="margin-top:3px;font-size:11px;">• <strong>${escapeHtml(p.itemName)}</strong>: ${escapeHtml(p.message)}</div>`
       )
       .join('');
     blocks.push(`
@@ -673,49 +732,83 @@ function renderDossier(evaluation) {
     `);
   }
 
-  const tcmHiddenOnly = hiddenWesternItems.filter((h) => h.isTcmWithWestern);
-  const deceptiveCompounds = hiddenWesternItems.filter((h) => !h.isTcmWithWestern && h.revealText);
+  // Visual Hidden-Ingredient Breakdown Bars (Zero Prose Paragraphs!)
+  if (hiddenWesternItems.length > 0) {
+    const rowsHtml = hiddenWesternItems
+      .map((h) => {
+        const barChips = h.westernIngredients
+          .map((ing) => {
+            const fillPct =
+              ing.unit === 'mg'
+                ? Math.min(100, Math.max(18, Math.round((ing.singleAmount / 500) * 100)))
+                : 55;
+            const shortMol = ing.moleculeName.split(' (')[0];
+            return `
+              <span class="ing-bar-chip">
+                <span class="ing-bar-fill" style="width:${fillPct}%;"></span>
+                <span>${escapeHtml(shortMol)}</span>
+                <strong>${ing.singleAmount}${escapeHtml(ing.unit)}</strong>
+              </span>
+            `;
+          })
+          .join('');
 
-  if (tcmHiddenOnly.length > 0 || deceptiveCompounds.length > 0) {
-    const itemsToShow = [...tcmHiddenOnly, ...deceptiveCompounds];
-    const rowsHtml = itemsToShow
-      .map(
-        (h) => `
+        return `
           <div class="xray-item-row">
             <h4>
               <span>${escapeHtml(h.name)}</span>
               <span class="micro-tag ${h.isTcmWithWestern ? 'tag-hidden-western' : ''}">${escapeHtml(h.badge)}</span>
             </h4>
-            ${h.herbalFacade ? `<div class="xray-facade">${escapeHtml(t.herbalFacadePrefix)}${escapeHtml(h.herbalFacade)}</div>` : ''}
-            <div class="xray-reveal">🔬 ${escapeHtml(h.revealText)}</div>
+            <div class="ing-bar-grid">${barChips}</div>
           </div>
-        `
-      )
+        `;
+      })
       .join('');
 
     blocks.push(`
       <section class="xray-dossier-card">
-        <div class="xray-dossier-title">
-          <span>${escapeHtml(t.xrayDossierTitle(itemsToShow.length))}</span>
-        </div>
+        <div class="xray-dossier-title">${escapeHtml(t.xrayDossierTitle(hiddenWesternItems.length))}</div>
         ${rowsHtml}
       </section>
     `);
   }
 
+  // Actionable Conflict Cards with 1-Click Fix Buttons + Collapsed `<details>`
   if (conflicts.length > 0) {
     for (const c of conflicts) {
       const pills = (c.involvedItemNames || [])
         .map((n) => `<span>${escapeHtml(n)}</span>`)
         .join('');
-      const swapBtn = c.swapSuggestion
-        ? `<button type="button"
-                   class="swap-action-btn"
-                   data-swap-from="${escapeHtml(c.swapSuggestion.fromItemId)}"
-                   data-swap-to="${escapeHtml(c.swapSuggestion.toItemId)}">
-             ${escapeHtml(c.swapSuggestion.buttonLabel)}
-           </button>`
-        : '';
+
+      const actionBtns = [];
+      if (c.swapSuggestion) {
+        actionBtns.push(`
+          <button type="button"
+                  class="swap-action-btn"
+                  data-swap-from="${escapeHtml(c.swapSuggestion.fromItemId)}"
+                  data-swap-to="${escapeHtml(c.swapSuggestion.toItemId)}">
+            ${escapeHtml(c.swapSuggestion.buttonLabel)}
+          </button>
+        `);
+      }
+      if (c.type === 'duplicate' && c.moleculeId) {
+        actionBtns.push(`
+          <button type="button"
+                  class="swap-action-btn btn-secondary-fix"
+                  data-dossier-prune="${escapeHtml(c.moleculeId)}">
+            ${escapeHtml(t.pruneDuplicateBtn)}
+          </button>
+        `);
+      }
+      if (c.canResolveBySpacing) {
+        actionBtns.push(`
+          <button type="button"
+                  class="swap-action-btn"
+                  data-set-spacing="2.5">
+            ${escapeHtml(t.set2hSpacingBtn)}
+          </button>
+        `);
+      }
 
       blocks.push(`
         <article class="conflict-card sev-${c.severity}">
@@ -724,35 +817,40 @@ function renderDossier(evaluation) {
           </div>
           <h3>${escapeHtml(c.title)}</h3>
           <div class="involved-pills">${pills}</div>
-          <p class="conflict-detail"><strong>${escapeHtml(t.mechanismLabel)}</strong>${escapeHtml(c.mechanism)}</p>
-          ${c.symptoms ? `<p class="conflict-detail"><strong>${escapeHtml(t.symptomsLabel)}</strong>${escapeHtml(c.symptoms)}</p>` : ''}
-          <div class="safe-action-box">
-            <strong>${escapeHtml(t.safeActionLabel)}</strong>${escapeHtml(c.safeAction)}
-            ${swapBtn}
-          </div>
+          ${actionBtns.length > 0 ? `<div class="card-quick-actions">${actionBtns.join('')}</div>` : ''}
+          <details class="by-details">
+            <summary>${escapeHtml(t.detailsToggle)}</summary>
+            <div class="by-details-body">
+              <div><strong>${escapeHtml(t.mechanismLabel)}</strong>${escapeHtml(c.mechanism)}</div>
+              ${c.symptoms ? `<div style="margin-top:3px;"><strong>${escapeHtml(t.symptomsLabel)}</strong>${escapeHtml(c.symptoms)}</div>` : ''}
+              <div style="margin-top:3px;"><strong>${escapeHtml(t.safeActionLabel)}</strong>${escapeHtml(c.safeAction)}</div>
+            </div>
+          </details>
         </article>
       `);
     }
   } else if (evaluation.selectedItems.length > 0) {
-    const notes = evaluation.selectedItems
+    const chips = evaluation.selectedItems
       .map(
         (it) => `
-          <div class="xray-item-row" style="margin-top:6px;">
-            <h4><span>${escapeHtml(it.name)}</span><span class="micro-tag">${it.dailyDoses}${isEn ? 'x/d' : '次/日'}</span></h4>
-            <div style="font-size:11.5px;color:var(--by-ink-secondary);line-height:1.5;">${escapeHtml(it.clinicalNote)}</div>
+          <div class="xray-item-row" style="display:flex;align-items:center;justify-content:space-between;">
+            <strong style="font-size:11.8px;">${escapeHtml(it.name)}</strong>
+            <span class="micro-tag">${it.dailyDoses}${isEn ? 'x/d' : '次/日'} · ${escapeHtml(it.doseSpec)}</span>
           </div>
         `
       )
       .join('');
-    blocks.push(`
-      <div class="safe-action-box">
-        <strong>${escapeHtml(t.safeSingleNotesHeader)}</strong>
-        ${notes}
-      </div>
-    `);
+    blocks.push(`<div>${chips}</div>`);
   }
 
-  blocks.push(`<footer class="clinical-disclaimer">${t.disclaimerHtml}</footer>`);
+  // 1-Line Collapsible Clinical Disclaimer
+  blocks.push(`
+    <details class="clinical-disclaimer">
+      <summary>${escapeHtml(t.shortDisclaimerSummary)}</summary>
+      <p>${t.disclaimerHtml}</p>
+    </details>
+  `);
+
   dom.dossierScroll.innerHTML = blocks.join('');
 }
 
@@ -762,22 +860,23 @@ function renderAll() {
   renderCategoryPills();
   renderCabinetList();
   renderPresetsBar();
-  renderActiveTray();
   syncUrlBar();
 
   const evaluation = evaluateMedicationTray(state.tray, {
     population: state.population,
     childWeightKg: state.childWeightKg,
+    spacingHours: state.spacingHours,
     lang: state.lang
   });
 
   radar.update(evaluation);
+  renderSpacingDeck(evaluation);
   renderGauges(evaluation);
   renderDossier(evaluation);
 }
 
 // =========================================================================
-// Family Warning Poster Modal Logic
+// Poster, Quiz & Contributor Wizard Modals
 // =========================================================================
 let currentPosterSvg = '';
 
@@ -796,9 +895,7 @@ function refreshPosterPreview() {
   }
   const ids = Array.from(state.bookmarkedIds);
   dom.posterCabinetStat.textContent =
-    state.lang === 'en'
-      ? `Customized from ${ids.length} bookmarked cabinet items`
-      : `已根据收藏的 ${ids.length} 款常备药定制生成`;
+    state.lang === 'en' ? `${ids.length} saved items` : `已收录 ${ids.length} 款常备药`;
   currentPosterSvg = generateCabinetPosterSvg(ids, { familyName: state.familyTitle });
   dom.posterPreviewHost.innerHTML = currentPosterSvg;
 }
@@ -814,9 +911,6 @@ function triggerBlobDownload(blob, filename) {
   setTimeout(() => URL.revokeObjectURL(url), 1500);
 }
 
-// =========================================================================
-// Medication Safety Scenario Quiz Modal
-// =========================================================================
 function openQuizModal() {
   renderQuizStep();
   dom.quizModal.hidden = false;
@@ -828,20 +922,13 @@ function renderQuizStep() {
   if (state.quiz.index >= total) {
     dom.quizModalBody.innerHTML = `
       <div style="text-align:center;padding:18px 8px;">
-        <div style="font-size:38px;margin-bottom:8px;">🏆</div>
-        <h3 style="margin:0 0 8px;font-size:20px;">
-          ${isEn ? `Final Safety Score: ${state.quiz.score} / ${total}` : `家庭安全用药通关得分：${state.quiz.score} / ${total}`}
+        <div style="font-size:36px;margin-bottom:8px;">🏆</div>
+        <h3 style="margin:0 0 12px;font-size:19px;">
+          ${isEn ? `Score: ${state.quiz.score} / ${total}` : `避坑测验得分：${state.quiz.score} / ${total}`}
         </h3>
-        <p style="color:var(--by-ink-secondary);font-size:13.5px;line-height:1.6;max-width:460px;margin:0 auto 18px;">
-          ${
-            isEn
-              ? 'Share this tool or generate a customized Safety Poster for your family medicine cabinet!'
-              : '建议点击「生成我家药箱警示贴」保存到手机发到家族群里共同避坑！'
-          }
-        </p>
         <div style="display:flex;justify-content:center;gap:10px;flex-wrap:wrap;">
-          <button type="button" class="action-btn btn-quiz" id="quizRestartBtn">${isEn ? '🔄 Retry Quiz' : '🔄 重新挑战测验'}</button>
-          <button type="button" class="action-btn btn-poster" id="quizToPosterBtn">${isEn ? '🏷️ Generate Family Poster' : '🏷️ 去生成我家药箱警示贴'}</button>
+          <button type="button" class="action-btn btn-quiz" id="quizRestartBtn">${isEn ? '🔄 Retry' : '🔄 重新挑战'}</button>
+          <button type="button" class="action-btn btn-poster" id="quizToPosterBtn">${isEn ? '🏷️ Safety Poster' : '🏷️ 生成药箱警示贴'}</button>
         </div>
       </div>
     `;
@@ -869,8 +956,8 @@ function renderQuizStep() {
 
   dom.quizModalBody.innerHTML = `
     <div class="quiz-progress">
-      <span>${isEn ? `Question ${state.quiz.index + 1} of ${total}` : `第 ${state.quiz.index + 1} / ${total} 题`}</span>
-      <span>${isEn ? `Score: ${state.quiz.score}` : `当前答对：${state.quiz.score} 题`}</span>
+      <span>${state.quiz.index + 1} / ${total}</span>
+      <span>✓ ${state.quiz.score}</span>
     </div>
     <h3 class="quiz-question-title">${escapeHtml(q.question)}</h3>
     <div class="quiz-options">${optsHtml}</div>
@@ -878,14 +965,11 @@ function renderQuizStep() {
       answered
         ? `
           <div class="quiz-feedback">
-            <strong>${state.quiz.selectedOpt === q.answerIndex ? (isEn ? '✅ Correct!' : '✅ 回答正确！') : isEn ? '❌ Watch Out!' : '❌ 差点踩雷！'}</strong>
-            <div style="margin-top:4px;">${escapeHtml(q.explanation)}</div>
+            <strong>${state.quiz.selectedOpt === q.answerIndex ? '✅' : '❌'}</strong> ${escapeHtml(q.explanation)}
           </div>
           <div class="quiz-footer-btns">
-            <button type="button" class="action-btn" id="quizLoadRadarBtn">${isEn ? '🔬 Inspect This Combo on Radar' : '🔬 载入雷达亲眼看此冲突'}</button>
-            <button type="button" class="action-btn btn-quiz" id="quizNextBtn">
-              ${state.quiz.index + 1 < total ? (isEn ? 'Next →' : '下一题 →') : isEn ? 'See Results →' : '查看成绩单 →'}
-            </button>
+            <button type="button" class="action-btn" id="quizLoadRadarBtn">${isEn ? '🔬 Load in Radar' : '🔬 载入雷达实验'}</button>
+            <button type="button" class="action-btn btn-quiz" id="quizNextBtn">${isEn ? 'Next →' : '下一题 →'}</button>
           </div>
         `
         : ''
@@ -893,9 +977,7 @@ function renderQuizStep() {
   `;
 }
 
-// =========================================================================
-// Zero-Code "Add OTC Medicine" Open-Source Contributor Wizard
-// =========================================================================
+// Contributor Wizard
 const WIZARD_MOLECULE_IDS = [
   'apap',
   'nsaid',
@@ -959,7 +1041,7 @@ function buildContributorJsonObject() {
     pediatricAlert: null,
     safeAlternativeId: null,
     keywords: [slugifyId(c.nameEn || c.name)],
-    clinicalNote: 'Submitted via BianYao Contributor Wizard (verified against package insert).',
+    clinicalNote: 'Submitted via BianYao Contributor Wizard.',
     ingredients
   };
 }
@@ -968,31 +1050,15 @@ function buildPreFilledIssueUrl(entryObj) {
   const jsonBlock = JSON.stringify(entryObj, null, 2);
   const title = `[Add OTC] ${entryObj.name} (${entryObj.nameEn})`;
   const body = [
-    '### New OTC / Herbal-Combo Medication Submission',
-    '',
-    `- **Brand Name**: ${entryObj.name} / ${entryObj.nameEn}`,
-    `- **Category**: \`${entryObj.category}\``,
-    `- **Standard Single Dose**: ${entryObj.doseSpec} (${entryObj.defaultDailyDoses}x/day)`,
-    `- **Hidden Western Drug inside Herbal Name?**: ${entryObj.isTcmWithWestern ? 'Yes ⚠️' : 'No'}`,
-    '',
-    '#### Generated `src/data/medications.js` Entry',
+    `### New OTC Submission: ${entryObj.name} / ${entryObj.nameEn}`,
     '```json',
     jsonBlock,
-    '```',
-    '',
-    '#### Package Insert / Regulatory Source',
-    '- [ ] Verified exact mg amounts per single dose from official NMPA / FDA Drug Facts package insert.'
+    '```'
   ].join('\n');
-
   return `${REPO_URL}/issues/new?labels=new-medication&title=${encodeURIComponent(title)}&body=${encodeURIComponent(body)}`;
 }
 
 function openContributeModal() {
-  renderContributeWizard();
-  dom.contributeModal.hidden = false;
-}
-
-function renderContributeWizard() {
   const isEn = state.lang === 'en';
   const c = state.contrib;
   const catOptions = CATEGORIES.filter((cat) => cat.id !== 'all')
@@ -1020,83 +1086,65 @@ function renderContributeWizard() {
   }).join('');
 
   const entryObj = buildContributorJsonObject();
-  const jsonStr = JSON.stringify(entryObj, null, 2);
-  const issueUrl = buildPreFilledIssueUrl(entryObj);
-
   dom.contributeModalBody.innerHTML = `
     <div class="contrib-grid">
-      <div class="contrib-form" id="contribFormWrap">
+      <div class="contrib-form">
         <div class="contrib-row-2">
           <div class="contrib-field">
-            <label>${isEn ? 'Local / CN Brand Name' : '药品名称 (中文/商品名)'}</label>
+            <label>${isEn ? 'Local Brand Name' : '药品名称 (中文)'}</label>
             <input type="text" id="wizName" value="${escapeHtml(c.name)}" />
           </div>
           <div class="contrib-field">
-            <label>${isEn ? 'English / Global Brand Name' : '英文名称 / 国际商品名 (选填)'}</label>
+            <label>${isEn ? 'English Brand Name' : '英文名称 (选填)'}</label>
             <input type="text" id="wizNameEn" value="${escapeHtml(c.nameEn)}" />
           </div>
         </div>
-
         <div class="contrib-row-2">
           <div class="contrib-field">
-            <label>${isEn ? 'Category' : '所属分类'}</label>
+            <label>${isEn ? 'Category' : '分类'}</label>
             <select id="wizCategory">${catOptions}</select>
           </div>
           <div class="contrib-field">
-            <label>${isEn ? 'Single Dose Spec & Daily Freq' : '单次规格 & 每日次数'}</label>
+            <label>${isEn ? 'Single Dose & Freq' : '单次量 & 频次'}</label>
             <div style="display:flex;gap:6px;">
-              <input type="text" id="wizDoseSpec" value="${escapeHtml(c.doseSpec)}" placeholder="1 tablet / 1袋" />
-              <select id="wizDailyDoses" style="width:82px;">
+              <input type="text" id="wizDoseSpec" value="${escapeHtml(c.doseSpec)}" />
+              <select id="wizDailyDoses" style="width:76px;">
                 ${[1, 2, 3, 4].map((n) => `<option value="${n}" ${Number(c.defaultDailyDoses) === n ? 'selected' : ''}>${n}x/d</option>`).join('')}
               </select>
             </div>
           </div>
         </div>
-
         <div class="contrib-field">
           <label style="display:flex;align-items:center;gap:6px;cursor:pointer;">
             <input type="checkbox" id="wizHiddenFlag" style="width:auto;" ${c.isTcmWithWestern ? 'checked' : ''} />
-            <span>${isEn ? '⚠️ Herbal / Patent Medicine hiding Western synthetic drugs' : '⚠️ 属于「中成药/草本名里含隐形西药」雷区'}</span>
+            <span>${isEn ? '⚠️ Herbal box hiding synthetic drugs' : '⚠️ 中成药/草本名含隐形西药'}</span>
           </label>
-          <input type="text" id="wizRevealText" value="${escapeHtml(c.hiddenWesternReveal)}" placeholder="${isEn ? 'One-line hidden ingredient summary from Drug Facts...' : '一句话揭秘说明书隐藏西药含量...'}" style="margin-top:4px;" />
         </div>
-
         <div class="contrib-field">
-          <label>${isEn ? 'Active Molecules per Single Dose (from Package Insert)' : '勾选单次剂量所含活性成分与毫克数 (核对说明书)'}</label>
+          <label>${isEn ? 'Active Molecules (per single dose)' : '勾选单次剂量活性成分 (mg)'}</label>
           <div class="mol-picker-box">${molRows}</div>
         </div>
       </div>
 
       <div class="contrib-preview-col">
-        <div style="font-size:12px;font-weight:800;color:var(--by-ink-secondary);">
-          ${isEn ? 'Live Generated Dataset Entry (src/data/medications.js)' : '实时生成的开源词条 JSON (可直接提交 PR 或 Issue)'}
-        </div>
-        <pre class="contrib-code-preview" id="wizJsonPreview">${escapeHtml(jsonStr)}</pre>
+        <pre class="contrib-code-preview" id="wizJsonPreview">${escapeHtml(JSON.stringify(entryObj, null, 2))}</pre>
         <div class="contrib-actions-stack">
           <button type="button" class="action-btn btn-quiz" id="copyContribJsonBtn" style="justify-content:center;padding:8px;">
-            ${isEn ? '📋 1. Copy Generated JSON Entry' : '📋 1. 一键复制 JSON 词条代码'}
+            ${isEn ? '📋 1. Copy JSON' : '📋 1. 复制 JSON 代码'}
           </button>
-          <a class="action-btn btn-star" id="forkEditLink" href="${REPO_URL}/edit/main/src/data/medications.js" target="_blank" rel="noopener noreferrer" style="justify-content:center;padding:8px;">
-            ${isEn ? '🍴 2. Fork & Edit medications.js on GitHub (PR)' : '🍴 2. 在 GitHub 上 Fork 并粘贴提交 PR'}
+          <a class="action-btn btn-star" href="${REPO_URL}/edit/main/src/data/medications.js" target="_blank" rel="noopener noreferrer" style="justify-content:center;padding:8px;">
+            ${isEn ? '🍴 2. Fork & Edit medications.js' : '🍴 2. Fork 并编辑 medications.js'}
           </a>
-          <a class="action-btn btn-poster" id="submitIssueLink" href="${escapeHtml(issueUrl)}" target="_blank" rel="noopener noreferrer" style="justify-content:center;padding:8px;">
-            ${isEn ? '📝 3. Submit Pre-filled GitHub Issue (Zero Git Needed)' : '📝 3. 免代码一键提交预填药品 Issue'}
+          <a class="action-btn btn-poster" id="submitIssueLink" href="${escapeHtml(buildPreFilledIssueUrl(entryObj))}" target="_blank" rel="noopener noreferrer" style="justify-content:center;padding:8px;">
+            ${isEn ? '📝 3. Submit Pre-filled GitHub Issue' : '📝 3. 一键提交预填药品 Issue'}
           </a>
         </div>
       </div>
     </div>
   `;
+  dom.contributeModal.hidden = false;
 }
 
-function updateContributePreviewOnly() {
-  const entryObj = buildContributorJsonObject();
-  const previewEl = document.getElementById('wizJsonPreview');
-  const issueEl = document.getElementById('submitIssueLink');
-  if (previewEl) previewEl.textContent = JSON.stringify(entryObj, null, 2);
-  if (issueEl) issueEl.href = buildPreFilledIssueUrl(entryObj);
-}
-
-// Toast Helper
 let toastTimer = null;
 function showToast(msg) {
   let el = document.getElementById('by-toast');
@@ -1104,7 +1152,7 @@ function showToast(msg) {
     el = document.createElement('div');
     el.id = 'by-toast';
     el.style.cssText =
-      'position:fixed;bottom:20px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:8px 16px;border-radius:999px;font-size:12.5px;font-weight:700;z-index:90;box-shadow:0 8px 24px rgba(0,0,0,0.28);transition:opacity 0.2s;pointer-events:none;';
+      'position:fixed;bottom:18px;left:50%;transform:translateX(-50%);background:#0f172a;color:#fff;padding:7px 15px;border-radius:999px;font-size:12px;font-weight:700;z-index:90;box-shadow:0 8px 24px rgba(0,0,0,0.28);transition:opacity 0.2s;pointer-events:none;';
     document.body.appendChild(el);
   }
   el.textContent = msg;
@@ -1112,7 +1160,7 @@ function showToast(msg) {
   clearTimeout(toastTimer);
   toastTimer = setTimeout(() => {
     el.style.opacity = '0';
-  }, 2600);
+  }, 2400);
 }
 
 async function copyTextToClipboard(text) {
@@ -1149,41 +1197,66 @@ dom.shareLinkBtn.addEventListener('click', async () => {
   }
 });
 
-dom.contributeToggleBtn.addEventListener('click', openContributeModal);
-
-dom.contributeModalBody.addEventListener('input', (e) => {
-  const c = state.contrib;
-  if (e.target.id === 'wizName') c.name = e.target.value;
-  if (e.target.id === 'wizNameEn') c.nameEn = e.target.value;
-  if (e.target.id === 'wizCategory') c.category = e.target.value;
-  if (e.target.id === 'wizDoseSpec') c.doseSpec = e.target.value;
-  if (e.target.id === 'wizDailyDoses') c.defaultDailyDoses = Number(e.target.value) || 3;
-  if (e.target.id === 'wizHiddenFlag') c.isTcmWithWestern = e.target.checked;
-  if (e.target.id === 'wizRevealText') c.hiddenWesternReveal = e.target.value;
-
-  const checkMol = e.target.dataset?.wizMolCheck;
-  if (checkMol) {
-    const prev = c.molecules[checkMol] || { checked: false, amount: 100 };
-    c.molecules[checkMol] = { ...prev, checked: e.target.checked };
-    const amtInput = dom.contributeModalBody.querySelector(`[data-wiz-mol-amt="${checkMol}"]`);
-    if (amtInput) amtInput.disabled = !e.target.checked;
-  }
-
-  const amtMol = e.target.dataset?.wizMolAmt;
-  if (amtMol) {
-    const prev = c.molecules[amtMol] || { checked: true, amount: 100 };
-    c.molecules[amtMol] = { ...prev, amount: Number(e.target.value) || 0 };
-  }
-
-  updateContributePreviewOnly();
+dom.spacingSlider.addEventListener('input', () => {
+  setSpacingHours(dom.spacingSlider.value);
 });
 
-dom.contributeModalBody.addEventListener('click', async (e) => {
-  if (e.target.closest('#copyContribJsonBtn')) {
-    const jsonStr = JSON.stringify(buildContributorJsonObject(), null, 2);
-    await copyTextToClipboard(jsonStr);
-    showToast(txt().toastJsonCopied);
+dom.spacingQuickBtns.addEventListener('click', (e) => {
+  const btn = e.target.closest('[data-sp-hour]');
+  if (btn) {
+    playTactilePop(520, 0.035);
+    setSpacingHours(btn.dataset.spHour);
   }
+});
+
+dom.triageBanner.addEventListener('click', (e) => {
+  if (e.target.closest('#autoFixAllBtn')) {
+    runAutoFixAll();
+  }
+});
+
+dom.dossierScroll.addEventListener('click', (e) => {
+  const swapBtn = e.target.closest('[data-swap-from]');
+  if (swapBtn) {
+    swapTrayItem(swapBtn.dataset.swapFrom, swapBtn.dataset.swapTo);
+    return;
+  }
+  const pruneBtn = e.target.closest('[data-dossier-prune]');
+  if (pruneBtn) {
+    playTactilePop(680, 0.055);
+    pruneByMolecule(pruneBtn.dataset.dossierPrune);
+    return;
+  }
+  const spBtn = e.target.closest('[data-set-spacing]');
+  if (spBtn) {
+    playTactilePop(640, 0.05);
+    setSpacingHours(spBtn.dataset.setSpacing);
+  }
+});
+
+// Drag & Click from Left Cabinet
+dom.cabinetList.addEventListener('dragstart', (e) => {
+  const tile = e.target.closest('[data-card-id]');
+  if (!tile || !e.dataTransfer) return;
+  e.dataTransfer.setData('text/plain', tile.dataset.cardId);
+  e.dataTransfer.effectAllowed = 'copy';
+});
+
+dom.cabinetList.addEventListener('click', (e) => {
+  const bmBtn = e.target.closest('[data-bookmark-id]');
+  if (bmBtn) {
+    e.stopPropagation();
+    const id = bmBtn.dataset.bookmarkId;
+    if (state.bookmarkedIds.has(id)) state.bookmarkedIds.delete(id);
+    else state.bookmarkedIds.add(id);
+    saveCabinet();
+    renderCategoryPills();
+    renderCabinetList();
+    return;
+  }
+
+  const card = e.target.closest('[data-card-id]');
+  if (card) toggleTrayItem(card.dataset.cardId);
 });
 
 dom.popBtns.forEach((btn) => {
@@ -1219,36 +1292,9 @@ dom.categoryPills.addEventListener('click', (e) => {
   renderCabinetList();
 });
 
-dom.cabinetList.addEventListener('click', (e) => {
-  const bmBtn = e.target.closest('[data-bookmark-id]');
-  if (bmBtn) {
-    e.stopPropagation();
-    const id = bmBtn.dataset.bookmarkId;
-    if (state.bookmarkedIds.has(id)) state.bookmarkedIds.delete(id);
-    else state.bookmarkedIds.add(id);
-    saveCabinet();
-    renderCategoryPills();
-    renderCabinetList();
-    return;
-  }
-
-  const card = e.target.closest('[data-card-id]');
-  if (card) toggleTrayItem(card.dataset.cardId);
-});
-
 dom.presetsBar.addEventListener('click', (e) => {
   const btn = e.target.closest('[data-preset-id]');
   if (btn) applyPreset(btn.dataset.presetId);
-});
-
-dom.activeTrayItems.addEventListener('click', (e) => {
-  const doseBtn = e.target.closest('[data-tray-dose]');
-  if (doseBtn) {
-    setItemDailyDoses(doseBtn.dataset.trayId, Number(doseBtn.dataset.trayDose));
-    return;
-  }
-  const rmBtn = e.target.closest('[data-remove-id]');
-  if (rmBtn) toggleTrayItem(rmBtn.dataset.removeId);
 });
 
 dom.xrayToggleBtn.addEventListener('click', () => {
@@ -1264,43 +1310,73 @@ dom.bookmarkTrayBtn.addEventListener('click', () => {
   saveCabinet();
   renderCategoryPills();
   renderCabinetList();
-  showToast(
-    state.lang === 'en'
-      ? `Saved ${state.tray.length} items to My Cabinet`
-      : `已将当前 ${state.tray.length} 款加入「我家常备药箱」`
-  );
+  showToast(state.lang === 'en' ? 'Saved to Cabinet!' : '已存入我家常备药箱！');
 });
 
 dom.clearTrayBtn.addEventListener('click', () => {
   state.tray = [];
+  state.spacingHours = 0;
   state.activePresetId = null;
   renderAll();
 });
 
-dom.dossierScroll.addEventListener('click', (e) => {
-  const swapBtn = e.target.closest('[data-swap-from]');
-  if (swapBtn) swapTrayItem(swapBtn.dataset.swapFrom, swapBtn.dataset.swapTo);
+// Contribute Modal Listeners
+dom.contributeToggleBtn.addEventListener('click', openContributeModal);
+
+dom.contributeModalBody.addEventListener('input', (e) => {
+  const c = state.contrib;
+  if (e.target.id === 'wizName') c.name = e.target.value;
+  if (e.target.id === 'wizNameEn') c.nameEn = e.target.value;
+  if (e.target.id === 'wizCategory') c.category = e.target.value;
+  if (e.target.id === 'wizDoseSpec') c.doseSpec = e.target.value;
+  if (e.target.id === 'wizDailyDoses') c.defaultDailyDoses = Number(e.target.value) || 3;
+  if (e.target.id === 'wizHiddenFlag') c.isTcmWithWestern = e.target.checked;
+
+  const checkMol = e.target.dataset?.wizMolCheck;
+  if (checkMol) {
+    const prev = c.molecules[checkMol] || { checked: false, amount: 100 };
+    c.molecules[checkMol] = { ...prev, checked: e.target.checked };
+    const amtInput = dom.contributeModalBody.querySelector(`[data-wiz-mol-amt="${checkMol}"]`);
+    if (amtInput) amtInput.disabled = !e.target.checked;
+  }
+
+  const amtMol = e.target.dataset?.wizMolAmt;
+  if (amtMol) {
+    const prev = c.molecules[amtMol] || { checked: true, amount: 100 };
+    c.molecules[amtMol] = { ...prev, amount: Number(e.target.value) || 0 };
+  }
+
+  const entryObj = buildContributorJsonObject();
+  const previewEl = document.getElementById('wizJsonPreview');
+  const issueEl = document.getElementById('submitIssueLink');
+  if (previewEl) previewEl.textContent = JSON.stringify(entryObj, null, 2);
+  if (issueEl) issueEl.href = buildPreFilledIssueUrl(entryObj);
 });
 
-// Poster Modal Listeners
+dom.contributeModalBody.addEventListener('click', async (e) => {
+  if (e.target.closest('#copyContribJsonBtn')) {
+    await copyTextToClipboard(JSON.stringify(buildContributorJsonObject(), null, 2));
+    showToast(txt().toastJsonCopied);
+  }
+});
+
+// Poster & Quiz Listeners
 dom.posterToggleBtn.addEventListener('click', openPosterModal);
 dom.posterFamilyInput.addEventListener('input', refreshPosterPreview);
 
 dom.downloadPosterSvgBtn.addEventListener('click', () => {
-  const blob = new Blob([currentPosterSvg], { type: 'image/svg+xml;charset=utf-8' });
-  triggerBlobDownload(blob, `${state.familyTitle}-混吃警示贴.svg`);
+  triggerBlobDownload(new Blob([currentPosterSvg], { type: 'image/svg+xml;charset=utf-8' }), `${state.familyTitle}-警示贴.svg`);
 });
 
 dom.downloadPosterPngBtn.addEventListener('click', async () => {
   try {
     const pngBlob = await renderSvgToPngBlob(currentPosterSvg, 2);
-    triggerBlobDownload(pngBlob, `${state.familyTitle}-混吃警示贴.png`);
+    triggerBlobDownload(pngBlob, `${state.familyTitle}-警示贴.png`);
   } catch {
-    showToast('PNG export failed, try SVG');
+    showToast('PNG export failed');
   }
 });
 
-// Quiz Modal Listeners
 dom.quizToggleBtn.addEventListener('click', openQuizModal);
 
 dom.quizModalBody.addEventListener('click', (e) => {
@@ -1314,38 +1390,34 @@ dom.quizModalBody.addEventListener('click', (e) => {
     renderQuizStep();
     return;
   }
-
   if (e.target.closest('#quizNextBtn')) {
     state.quiz.index += 1;
     state.quiz.selectedOpt = null;
     renderQuizStep();
     return;
   }
-
   if (e.target.closest('#quizLoadRadarBtn')) {
     const q = QUIZ_QUESTIONS[state.quiz.index];
     if (q?.radarTray) {
       state.activePresetId = null;
+      state.spacingHours = 0;
       state.tray = q.radarTray.map((t) => ({ ...t }));
       dom.quizModal.hidden = true;
       renderAll();
     }
     return;
   }
-
   if (e.target.closest('#quizRestartBtn')) {
     state.quiz = { index: 0, selectedOpt: null, score: 0, answeredCount: 0 };
     renderQuizStep();
     return;
   }
-
   if (e.target.closest('#quizToPosterBtn')) {
     dom.quizModal.hidden = true;
     openPosterModal();
   }
 });
 
-// Modal Close Handlers
 document.addEventListener('click', (e) => {
   const closeBtn = e.target.closest('[data-close-modal]');
   if (closeBtn) {

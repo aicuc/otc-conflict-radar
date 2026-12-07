@@ -42,6 +42,7 @@ const REQUIRED_FILES = [
   'src/data/medications.js',
   'src/data/rules-and-presets.js',
   'src/radar/bipartite-radar.js',
+  'src/radar/pk-timeline.js',
   'src/radar/poster-generator.js',
   'src/lib/otc-radar-viewer.js',
   'src/lib/index.js',

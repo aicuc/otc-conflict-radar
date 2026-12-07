@@ -203,6 +203,7 @@ export function normalizeTrayInput(trayInput = [], options = {}) {
 export function evaluateMedicationTray(trayInput = [], options = {}) {
   const isEn = options.lang === 'en';
   const lang = isEn ? 'en' : 'zh';
+  const spacingHours = Math.max(0, Math.min(12, round1(Number(options.spacingHours) || 0)));
   const populationKey = POPULATION_PROFILES[options.population] ? options.population : 'adult';
   const profile = POPULATION_PROFILES[populationKey];
   const popLabel = isEn ? profile.labelEn : profile.label;
@@ -389,7 +390,12 @@ export function evaluateMedicationTray(trayInput = [], options = {}) {
   }
 
   // 3. Evaluate cross-molecule & class interaction CONFLICT_RULES
+  const SPACING_REVERSIBLE_RULES = new Set([
+    'montmorillonite-adsorption-trap',
+    'cation-chelation-antibiotic'
+  ]);
   const ruleConflicts = [];
+  const resolvedSpacingConflicts = [];
   const contraindicatedBridges = [];
   const selectedItemIdSet = new Set(selectedItems.map((s) => s.id));
 
@@ -432,6 +438,33 @@ export function evaluateMedicationTray(trayInput = [], options = {}) {
     if (matchedItemIds.size < minItems) continue;
 
     const rEn = isEn ? RULE_EN[rule.id] : null;
+    const isResolvedBySpacing = SPACING_REVERSIBLE_RULES.has(rule.id) && spacingHours >= 2.0;
+
+    if (isResolvedBySpacing) {
+      const resolvedLabel = isEn
+        ? `✓ ${spacingHours}h Gap · Safe Absorption`
+        : `✓ 错峰 ${spacingHours}h 吸附/螯合已解除`;
+      for (const pair of matchedMolPairs) {
+        if (pair.molA !== pair.molB) {
+          contraindicatedBridges.push({
+            id: `${rule.id}__${pair.pairKey}`,
+            ruleId: rule.id,
+            fromMoleculeId: pair.molA,
+            toMoleculeId: pair.molB,
+            severity: 'resolved',
+            label: resolvedLabel
+          });
+        }
+      }
+      resolvedSpacingConflicts.push({
+        id: rule.id,
+        spacingHours,
+        label: resolvedLabel,
+        title: rEn ? rEn.title : rule.title
+      });
+      continue;
+    }
+
     const arcLabel = rEn ? rEn.shortArcLabel : rule.shortArcLabel;
 
     for (const pair of matchedMolPairs) {
@@ -473,6 +506,8 @@ export function evaluateMedicationTray(trayInput = [], options = {}) {
       id: rule.id,
       type: 'interaction',
       severity: rule.severity,
+      canResolveBySpacing: SPACING_REVERSIBLE_RULES.has(rule.id),
+      requiredSpacingHours: SPACING_REVERSIBLE_RULES.has(rule.id) ? 2.0 : null,
       badge: rEn ? rEn.badge : rule.badge,
       title: rEn ? rEn.title : rule.title,
       shortArcLabel: arcLabel,
@@ -885,8 +920,25 @@ export function evaluateMedicationTray(trayInput = [], options = {}) {
     return b.sourceItems.length - a.sourceItems.length;
   });
 
+  // 7. Build 24h Pharmacokinetic Concentration & Spacing Simulation
+  const spacingSimulation = buildSpacingSimulation({
+    selectedItems,
+    moleculeBucketMap,
+    ruleConflicts,
+    resolvedSpacingConflicts,
+    apapThresholds,
+    apapDailyMg,
+    apapSourceCount,
+    hasDisulfiram,
+    hasSpacingTrap,
+    spacingHours,
+    isEn
+  });
+
   return {
     lang,
+    spacingHours,
+    spacingSimulation,
     population: {
       id: populationKey,
       label: popLabel,
@@ -969,5 +1021,366 @@ export function buildCabinetPosterSummary(bookmarkedIds = []) {
           i.moleculeId === 'warfarin'
       )
     )
+  };
+}
+
+/**
+ * Normalized 1-compartment oral Bateman pharmacokinetic impulse (peak = 1.0 at t_max ≈ 1.15h).
+ */
+function oralPkWave(dt, ka = 1.6, ke = 0.32) {
+  if (dt <= 0) return 0;
+  const tMax = Math.log(ka / ke) / (ka - ke);
+  const peakRaw = Math.exp(-ke * tMax) - Math.exp(-ka * tMax);
+  if (peakRaw <= 0) return 0;
+  const val = (Math.exp(-ke * dt) - Math.exp(-ka * dt)) / peakRaw;
+  return Math.max(0, val);
+}
+
+function buildSpacingSimulation({
+  selectedItems,
+  moleculeBucketMap,
+  ruleConflicts,
+  resolvedSpacingConflicts,
+  apapThresholds,
+  apapDailyMg,
+  apapSourceCount,
+  hasDisulfiram,
+  hasSpacingTrap,
+  spacingHours,
+  isEn
+}) {
+  const hasCyp3a4 = ruleConflicts.some((r) => r.id.startsWith('cyp3a4-'));
+  const hasCyp2c19 = ruleConflicts.some((r) => r.id === 'cyp2c19-omeprazole-clopidogrel');
+  const hasResolvedSpacing = resolvedSpacingConflicts.length > 0 && !hasSpacingTrap;
+
+  let verdictStatus = 'safe';
+  let verdictText = isEn ? '24h Plasma Metabolism Curve' : '24h 血药代谢浓度曲线';
+
+  if (hasDisulfiram) {
+    verdictStatus = 'locked';
+    verdictText =
+      spacingHours > 0
+        ? isEn
+          ? `❌ ${spacingHours}h gap STILL LETHAL! Stop ≥7 days (168h)`
+          : `❌ 错峰 ${spacingHours}h 仍致命！需停药 ≥7天(168h)`
+        : isEn
+          ? '⛔ Disulfiram Lock: 0–12h spacing cannot prevent shock!'
+          : '⛔ 双硫仑酶锁死：错峰数小时仍致命 (需停药 ≥7天)';
+  } else if (hasCyp3a4) {
+    verdictStatus = 'locked';
+    verdictText =
+      spacingHours > 0
+        ? isEn
+          ? `❌ ${spacingHours}h gap FAILS! Gut CYP3A4 locked 72h`
+          : `❌ 错峰 ${spacingHours}h 无效！肠道 CYP3A4 锁死达 72h`
+        : isEn
+          ? '⛔ CYP3A4 Locked 72h: spacing juice & pills fails!'
+          : '⛔ 西柚锁死 CYP3A4 达 72h：早晚错峰依然中毒';
+  } else if (hasCyp2c19) {
+    verdictStatus = 'locked';
+    verdictText = isEn
+      ? '❌ Spacing fails! CYP2C19 stays blocked (switch PPI)'
+      : '❌ 错峰无效！CYP2C19 持续受抑，须换雷贝拉唑/泮托拉唑';
+  } else if (hasResolvedSpacing) {
+    verdictStatus = 'resolved';
+    verdictText = isEn
+      ? `✓ Spaced ${spacingHours}h (≥2h): Adsorption/Chelation Resolved!`
+      : `✓ 已错峰 ${spacingHours}h (≥2h)：物理吸附/钙镁螯合已解除！`;
+  } else if (hasSpacingTrap) {
+    verdictStatus = 'caution';
+    verdictText = isEn
+      ? `⏳ Absorbed by clay/ions at ${spacingHours}h — drag ≥2.0h to unlock!`
+      : `⏳ 间隔 ${spacingHours}h 药物被吸附/螯合失效 — 拖至 ≥2.0h 解锁！`;
+  } else if (apapDailyMg >= apapThresholds.redlineMg) {
+    verdictStatus = 'locked';
+    verdictText = isEn
+      ? `⛔ Peak shifts, but 24h APAP (${apapDailyMg}mg) > ${apapThresholds.redlineMg}mg redline!`
+      : `⛔ 错峰仅压低单次洪峰，24h总肝负荷(${apapDailyMg}mg)仍超红线！`;
+  } else if (apapSourceCount >= 2) {
+    verdictStatus = 'caution';
+    verdictText =
+      spacingHours >= 4
+        ? isEn
+          ? `🟡 Peaks staggered by ${spacingHours}h (still prune extra APAP boxes)`
+          : `🟡 血药峰值已错开 ${spacingHours}h（仍建议撤下多余退烧药）`
+        : isEn
+          ? '🟠 Simultaneous APAP peaks superpose — drag slider or prune'
+          : '🟠 多盒同吞血药洪峰叠加 — 拖动错峰或一键撤下重复药';
+  }
+
+  // Sample 97 points across 0..24h (step 0.25h)
+  const points = [];
+  const doseMarkers = [];
+  let mode = 'exposure';
+  let unit = '%';
+  let ceilingValue = 100;
+  let ceilingLabel = isEn ? 'Safety Ceiling' : '安全警戒线';
+
+  if (apapSourceCount > 0) {
+    mode = 'apap';
+    unit = 'mg';
+    ceilingValue = apapThresholds.maxSingleMg;
+    ceilingLabel = isEn
+      ? `Toxic Peak ${ceilingValue}mg`
+      : `单次肝毒警戒峰 ${ceilingValue}mg`;
+
+    const apapBucket = moleculeBucketMap.get('apap');
+    apapBucket.sourceItems.forEach((src, idx) => {
+      const interval = 24 / Math.max(1, src.dailyDoses);
+      const offset = 1.5 + idx * spacingHours;
+      for (let d = 0; d < src.dailyDoses; d++) {
+        const tDose = offset + d * interval;
+        if (tDose < 23.5) {
+          doseMarkers.push({ hour: round1(tDose), label: src.itemName, amount: src.singleAmount });
+        }
+      }
+    });
+
+    for (let step = 0; step <= 96; step++) {
+      const t = step * 0.25;
+      let conc = 0;
+      apapBucket.sourceItems.forEach((src, idx) => {
+        const interval = 24 / Math.max(1, src.dailyDoses);
+        const offset = 1.5 + idx * spacingHours;
+        for (let d = 0; d < src.dailyDoses; d++) {
+          const tDose = offset + d * interval;
+          conc += src.singleAmount * oralPkWave(t - tDose, 1.65, 0.3);
+        }
+      });
+      if (moleculeBucketMap.has('ethanol')) conc *= 1.25; // CYP2E1 NAPQI amplification visual weight
+      points.push({ t, v: round1(conc) });
+    }
+  } else if (hasSpacingTrap || hasResolvedSpacing) {
+    mode = 'absorption';
+    unit = '%';
+    ceilingValue = 65;
+    ceilingLabel = isEn ? 'Min Effective Conc 65%' : '最低有效血药线 65%';
+    const bioFactor = spacingHours >= 2.0 ? 1.0 : 0.22 + 0.78 * Math.pow(spacingHours / 2.0, 2);
+    const tAntibiotic = 2.0;
+    const tAdsorbent = round1(2.0 + spacingHours);
+    doseMarkers.push({ hour: tAntibiotic, label: isEn ? 'Target Med' : '主药服用' });
+    doseMarkers.push({ hour: Math.min(23.5, tAdsorbent), label: isEn ? 'Clay/Ca²⁺' : '蒙脱石/钙奶' });
+
+    for (let step = 0; step <= 96; step++) {
+      const t = step * 0.25;
+      const v = 100 * bioFactor * (oralPkWave(t - tAntibiotic, 1.5, 0.22) + 0.45 * oralPkWave(t - (tAntibiotic + 12), 1.5, 0.22));
+      points.push({ t, v: round1(Math.min(115, v)) });
+    }
+  } else if (hasDisulfiram || hasCyp3a4 || hasCyp2c19) {
+    mode = 'enzyme_lock';
+    unit = '%';
+    ceilingValue = 80;
+    ceilingLabel = isEn ? 'Enzyme Lock Danger Zone' : '代谢酶锁死中毒红线';
+    const tTrigger = Math.min(22, 2.0 + spacingHours);
+    doseMarkers.push({ hour: 1.5, label: isEn ? 'Enzyme Blocker' : '酶抑制剂' });
+    doseMarkers.push({ hour: round1(tTrigger), label: isEn ? 'Trigger Intake' : '触发物摄入' });
+
+    for (let step = 0; step <= 96; step++) {
+      const t = step * 0.25;
+      const baseLock = t >= 1.5 ? 76 : 10;
+      const surge = 68 * oralPkWave(t - tTrigger, 2.0, 0.24);
+      points.push({ t, v: round1(Math.min(148, baseLock + surge)) });
+    }
+  } else {
+    mode = 'exposure';
+    unit = '%';
+    ceilingValue = 100;
+    ceilingLabel = isEn ? 'Combined Peak Ceiling' : '复合血药警戒线';
+
+    selectedItems.forEach((entry, idx) => {
+      const offset = 1.5 + idx * spacingHours;
+      if (offset < 23.5) doseMarkers.push({ hour: round1(offset), label: entry.item.name });
+    });
+
+    for (let step = 0; step <= 96; step++) {
+      const t = step * 0.25;
+      let v = 0;
+      selectedItems.forEach((entry, idx) => {
+        const interval = 24 / Math.max(1, entry.dailyDoses);
+        const offset = 1.5 + idx * spacingHours;
+        const itemWeight = entry.item.ingredients.length > 0 ? 46 : 8;
+        for (let d = 0; d < entry.dailyDoses; d++) {
+          v += itemWeight * oralPkWave(t - (offset + d * interval), 1.5, 0.28);
+        }
+      });
+      points.push({ t, v: round1(v) });
+    }
+  }
+
+  const peakValue = points.reduce((mx, p) => Math.max(mx, p.v), 0);
+
+  return {
+    spacingHours,
+    mode,
+    unit,
+    verdictStatus,
+    verdictText,
+    resolvedCount: resolvedSpacingConflicts.length,
+    resolvedRules: resolvedSpacingConflicts,
+    curve24h: {
+      points,
+      peakValue,
+      ceilingValue,
+      ceilingLabel,
+      unit,
+      doseMarkers
+    }
+  };
+}
+
+/**
+ * Prunes duplicate sources of a specific molecule down to the single cleanest item.
+ */
+export function pruneMoleculeDuplicates(trayInput = [], moleculeId) {
+  const list = normalizeTrayInput(trayInput);
+  const matching = list.filter((e) =>
+    e.item.ingredients.some((i) => i.moleculeId === moleculeId)
+  );
+  if (matching.length <= 1) {
+    return list.map(({ id, dailyDoses }) => ({ id, dailyDoses }));
+  }
+
+  // Prefer single-ingredient non-hidden western medicine if available
+  const sortedKeep = [...matching].sort((a, b) => {
+    const aSingle = a.item.ingredients.length === 1 ? 0 : 1;
+    const bSingle = b.item.ingredients.length === 1 ? 0 : 1;
+    if (aSingle !== bSingle) return aSingle - bSingle;
+    return (a.item.isTcmWithWestern ? 1 : 0) - (b.item.isTcmWithWestern ? 1 : 0);
+  });
+
+  const keepId = sortedKeep[0].id;
+  const removeSet = new Set(matching.map((m) => m.id).filter((id) => id !== keepId));
+
+  return list
+    .filter((e) => !removeSet.has(e.id))
+    .map(({ id, dailyDoses }) => ({ id, dailyDoses }));
+}
+
+/**
+ * 1-Click Smart Conflict Resolver (`⚡ 一键撤下冲突药`):
+ * Swaps alcohol tinctures to alcohol-free oral liquid, drops acute diet triggers,
+ * prunes duplicate molecule boxes to 1 targeted medicine, and sets 2.5h spacing for clay.
+ */
+export function computeAutoFixTray(trayInput = [], options = {}) {
+  let list = normalizeTrayInput(trayInput, options);
+  if (list.length === 0) return { tray: [], spacingHours: 0 };
+
+  // 1. Safe alcohol-tincture swaps
+  const hasAldhOrApap = list.some((e) =>
+    e.item.ingredients.some(
+      (i) => i.moleculeId === 'cephalosporin' || i.moleculeId === 'nitroimidazole' || i.moleculeId === 'apap'
+    )
+  );
+  if (hasAldhOrApap) {
+    list = list.map((entry) => {
+      if (entry.id === 'huoxiang-water' || entry.id === 'shidishui') {
+        const safeMed = ITEM_MAP.get('huoxiang-oral');
+        return { id: 'huoxiang-oral', item: safeMed, dailyDoses: safeMed.defaultDailyDoses };
+      }
+      return entry;
+    });
+  }
+
+  // Deduplicate IDs after swap
+  const seenAfterSwap = new Set();
+  list = list.filter((e) => {
+    if (seenAfterSwap.has(e.id)) return false;
+    seenAfterSwap.add(e.id);
+    return true;
+  });
+
+  // 2. Drop dietary triggers when paired with other medications
+  if (list.length >= 2) {
+    const dietTriggers = new Set(['alcohol-drink', 'alcohol-food', 'grapefruit', 'coffee-tea', 'milk-calcium']);
+    const nonDiet = list.filter((e) => !dietTriggers.has(e.id));
+    if (nonDiet.length > 0) list = nonDiet;
+  }
+
+  // 3. Protect high-alert chronic anchors (Clopidogrel, Warfarin, Antihypertensives)
+  const hasId = (id) => list.some((e) => e.id === id);
+  const hasMol = (mId) => list.some((e) => e.item.ingredients.some((i) => i.moleculeId === mId));
+
+  if (hasMol('clopidogrel')) {
+    list = list.filter(
+      (e) => !e.item.ingredients.some((i) => i.moleculeId === 'omeprazole_ppi' || i.moleculeId === 'nsaid')
+    );
+  }
+  if (hasMol('warfarin')) {
+    list = list.filter(
+      (e) =>
+        !e.item.ingredients.some(
+          (i) => i.moleculeId === 'nsaid' || i.moleculeId === 'nitroimidazole' || i.moleculeId === 'macrolide'
+        )
+    );
+  }
+  if (hasMol('mucolytic')) {
+    list = list.filter(
+      (e) =>
+        !e.item.ingredients.some(
+          (i) => i.moleculeId === 'dextromethorphan' || i.moleculeId === 'opioid_antitussive'
+        ) || e.item.ingredients.some((i) => i.moleculeId === 'mucolytic')
+    );
+  }
+
+  // 4. Prune duplicate molecule overlaps down to 1 cleanest medicine
+  let simpleTray = list.map(({ id, dailyDoses }) => ({ id, dailyDoses }));
+  for (const molId of [
+    'apap',
+    'nsaid',
+    'glibenclamide',
+    'chlorpheniramine',
+    'diphenhydramine',
+    'pseudoephedrine',
+    'dextromethorphan',
+    'amantadine',
+    'herbal_clearing'
+  ]) {
+    simpleTray = pruneMoleculeDuplicates(simpleTray, molId);
+  }
+
+  // Cross-class deduplication: APAP + NSAID co-dosing, multiple antihistamines, or pseudoephedrine + ephedra
+  list = normalizeTrayInput(simpleTray);
+  if (
+    list.some((e) => e.item.ingredients.some((i) => i.moleculeId === 'apap')) &&
+    list.some((e) => e.item.ingredients.some((i) => i.moleculeId === 'nsaid'))
+  ) {
+    // Keep pure single-agent fever/pain item
+    const keepFirst = list[0].id;
+    list = list.filter(
+      (e) => e.id === keepFirst || !e.item.ingredients.some((i) => i.moleculeId === 'apap' || i.moleculeId === 'nsaid')
+    );
+  }
+
+  const antihistamineItems = list.filter((e) =>
+    e.item.ingredients.some((i) => MOLECULES[i.moleculeId]?.isAntihistamine)
+  );
+  if (antihistamineItems.length >= 2) {
+    const keepAh = antihistamineItems[0].id;
+    const dropAh = new Set(antihistamineItems.slice(1).map((x) => x.id));
+    list = list.filter((e) => e.id === keepAh || !dropAh.has(e.id));
+  }
+
+  const pressorItems = list.filter((e) =>
+    e.item.ingredients.some((i) => MOLECULES[i.moleculeId]?.isSympathomimetic)
+  );
+  if (pressorItems.length >= 2) {
+    const dropPr = new Set(pressorItems.slice(1).map((x) => x.id));
+    list = list.filter((e) => !dropPr.has(e.id));
+  }
+
+  // 5. Clamp doses & auto-space montmorillonite clay by 2.5h
+  const nextSpacing =
+    list.length >= 2 && list.some((e) => e.item.ingredients.some((i) => i.moleculeId === 'montmorillonite'))
+      ? 2.5
+      : Number(options.spacingHours) || 0;
+
+  const finalTray = list.map(({ id, item, dailyDoses }) => ({
+    id,
+    dailyDoses: Math.min(dailyDoses, item.maxRecommendedDailyDoses || 3)
+  }));
+
+  return {
+    tray: finalTray,
+    spacingHours: nextSpacing
   };
 }

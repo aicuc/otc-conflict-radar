@@ -4,7 +4,7 @@
 
 **Zero-Dependency Bipartite Pharmacology Graph for OTC Ingredient Overlaps, Hidden Herbal-Western Compounds & Acetaminophen (APAP) Hepatotoxicity Ceilings**
 
-[🇺🇸 **English**](./README.en.md) · [🇨🇳 **简体中文**](./README.md) · [🌍 **Live Demo (English UI)**](https://aicuc.github.io/otc-conflict-radar/?lang=en) · [🚀 **Live Demo (中文)**](https://aicuc.github.io/otc-conflict-radar/) · [🧩 **Web Component Demo**](https://aicuc.github.io/otc-conflict-radar/examples/embed-demo.html)
+[🇺🇸 **English**](./README.en.md) · [🇨🇳 **简体中文**](./README.md) · [🌍 **Live Demo (English UI)**](https://bianyao.hicuc.com/?lang=en) · [🚀 **Live Demo (中文)**](https://bianyao.hicuc.com/) · [🧩 **Web Component Demo**](https://bianyao.hicuc.com/examples/embed-demo.html)
 
 [![GitHub Stars](https://img.shields.io/github/stars/aicuc/otc-conflict-radar?style=flat-square&logo=github&color=0f172a)](https://github.com/aicuc/otc-conflict-radar/stargazers)
 [![CI Status](https://img.shields.io/github/actions/workflow/status/aicuc/otc-conflict-radar/ci.yml?branch=main&style=flat-square&label=CI%20%26%20Pharmacology%20Tests)](https://github.com/aicuc/otc-conflict-radar/actions)
@@ -15,7 +15,7 @@
 
 <br />
 
-<a href="https://aicuc.github.io/otc-conflict-radar/?lang=en">
+<a href="https://bianyao.hicuc.com/?lang=en">
   <img src="./assets/preview.png" alt="BianYao — Household OTC Medication Overlap & Bipartite Pharmacology Radar" width="100%" />
 </a>
 
@@ -33,9 +33,9 @@
 
 Unintentional OTC overdoses send tens of thousands of patients to emergency rooms every flu season—not because people ignore medicine labels, but because **brand-name packaging obscures shared active molecules**:
 
-- **[Silent Acetaminophen (APAP) Hepatotoxicity](https://aicuc.github.io/otc-conflict-radar/?tray=nyquil-severe:3,theraflu-severe:3,tylenol-er:2&lang=en)**: A patient sipping hot lemon *Theraflu* packets by day, taking *NyQuil Severe* at night, and adding *Tylenol Extra Strength* for fever—or in East Asia, mixing "herbal" *999 Ganmaoling* + *VC Yinqiao* with *Tylenol*—unknowingly stacks **4,500–5,200 mg/day of Acetaminophen**, breaching the `4,000 mg/24h` acute liver necrosis ceiling (while NyQuil’s 10% ethanol induces hepatic `CYP2E1` into toxic `NAPQI`).
-- **[Hidden Synthetic Drugs Inside "Herbal" Boxes](https://aicuc.github.io/otc-conflict-radar/?tray=xiaokewan:3,sulfonylurea-dm:2&lang=en)**: Several widely sold patent medicines carry purely botanical names while containing potent Western pharmaceuticals—e.g., *Xiaokewan* hides `2.5 mg Glibenclamide (Glyburide)` per 10 pills (causing hypoglycemic coma when stacked with Rx sulfonylureas), and *999 Cold Granules* / *Biyankang* hide full doses of `Acetaminophen` and `Chlorpheniramine`.
-- **[Disulfiram Shock & Irreversible CYP3A4 Locks](https://aicuc.github.io/otc-conflict-radar/?tray=atorvastatin:1,nifedipine:1,grapefruit:1&lang=en)**: Combining *Cephalosporins* or dental *Metronidazole (Flagyl)* with hidden alcohol in tinctures (*Huoxiang Water* is **40–50% ethanol**) or liqueur chocolates triggers acute acetaldehyde shock; breakfast *Grapefruit Juice* irreversibly destroys gut-wall `CYP3A4` for **72 hours**, multiplying *Lipitor (Atorvastatin)* and *Nifedipine* exposure up to 10-fold.
+- **[Silent Acetaminophen (APAP) Hepatotoxicity](https://bianyao.hicuc.com/?tray=nyquil-severe:3,theraflu-severe:3,tylenol-er:2&lang=en)**: A patient sipping hot lemon *Theraflu* packets by day, taking *NyQuil Severe* at night, and adding *Tylenol Extra Strength* for fever—or in East Asia, mixing "herbal" *999 Ganmaoling* + *VC Yinqiao* with *Tylenol*—unknowingly stacks **4,500–5,200 mg/day of Acetaminophen**, breaching the `4,000 mg/24h` acute liver necrosis ceiling (while NyQuil’s 10% ethanol induces hepatic `CYP2E1` into toxic `NAPQI`).
+- **[Hidden Synthetic Drugs Inside "Herbal" Boxes](https://bianyao.hicuc.com/?tray=xiaokewan:3,sulfonylurea-dm:2&lang=en)**: Several widely sold patent medicines carry purely botanical names while containing potent Western pharmaceuticals—e.g., *Xiaokewan* hides `2.5 mg Glibenclamide (Glyburide)` per 10 pills (causing hypoglycemic coma when stacked with Rx sulfonylureas), and *999 Cold Granules* / *Biyankang* hide full doses of `Acetaminophen` and `Chlorpheniramine`.
+- **[Disulfiram Shock & Irreversible CYP3A4 Locks](https://bianyao.hicuc.com/?tray=atorvastatin:1,nifedipine:1,grapefruit:1&lang=en)**: Combining *Cephalosporins* or dental *Metronidazole (Flagyl)* with hidden alcohol in tinctures (*Huoxiang Water* is **40–50% ethanol**) or liqueur chocolates triggers acute acetaldehyde shock; breakfast *Grapefruit Juice* irreversibly destroys gut-wall `CYP3A4` for **72 hours**, multiplying *Lipitor (Atorvastatin)* and *Nifedipine* exposure up to 10-fold.
 
 **BianYao** strips away marketing box art and projects your active medication tray onto a live **Drug ↔ Active Molecule Bipartite Graph** inspired by Swiss clinical pharmacy grids (Braun / Müller-Brockmann).
 
@@ -87,7 +87,7 @@ npm test
 ## Embed as a Web Component or ES Module
 
 ```html
-<script type="module" src="https://aicuc.github.io/otc-conflict-radar/src/lib/index.js"></script>
+<script type="module" src="https://bianyao.hicuc.com/src/lib/index.js"></script>
 
 <otc-conflict-radar
   items="nyquil-severe:3,theraflu-severe:2,tylenol-er:2"
@@ -115,11 +115,11 @@ console.log(result.conflicts[0].title); // 'Omeprazole (Prilosec) × Clopidogrel
 
 | Project | Domain & Visual Engine | Live Demo & Repository |
 | :--- | :--- | :--- |
-| **BianYao 辨药** (`otc-conflict-radar`) | Household OTC overlap, hidden herbal-synthetic ingredients & APAP bipartite toxicology radar | [Live Demo](https://aicuc.github.io/otc-conflict-radar/?lang=en) · [GitHub](https://github.com/aicuc/otc-conflict-radar) |
-| **GuanXue 观穴** (`3d-acupoint-atlas`) | Zero-dependency interactive 3D human meridian & WHO standard acupoint anatomical atlas | [Live Demo](https://aicuc.github.io/3d-acupoint-atlas/) · [GitHub](https://github.com/aicuc/3d-acupoint-atlas) |
-| **PoMen 破门** (`ev-escape-atlas`) | Interactive 3D EV power-loss mechanical release & emergency window-break survival atlas | [Live Demo](https://aicuc.github.io/ev-escape-atlas/) · [GitHub](https://github.com/aicuc/ev-escape-atlas) |
-| **TouBi 透壁** (`home-xray-lab`) | Interactive 3D residential hidden MEP (plumbing, wiring, load-bearing & waterproofing) X-ray lab | [Live Demo](https://aicuc.github.io/home-xray-lab/) · [GitHub](https://github.com/aicuc/home-xray-lab) |
-| **GuanGou 观构** (`dougong-3d-atlas`) | Interactive 3D classical Chinese timber *Dougong* interlocking bracket & structural load atlas | [Live Demo](https://aicuc.github.io/dougong-3d-atlas/) · [GitHub](https://github.com/aicuc/dougong-3d-atlas) |
+| **BianYao 辨药** (`otc-conflict-radar`) | Household OTC overlap, hidden herbal-synthetic ingredients & APAP bipartite toxicology radar | [Live Demo](https://bianyao.hicuc.com/?lang=en) · [GitHub](https://github.com/aicuc/otc-conflict-radar) |
+| **GuanXue 观穴** (`3d-acupoint-atlas`) | Zero-dependency interactive 3D human meridian & WHO standard acupoint anatomical atlas | [Live Demo](https://xuewei.hicuc.com/) · [GitHub](https://github.com/aicuc/3d-acupoint-atlas) |
+| **PoMen 破门** (`ev-escape-atlas`) | Interactive 3D EV power-loss mechanical release & emergency window-break survival atlas | [Live Demo](https://pomen.hicuc.com/) · [GitHub](https://github.com/aicuc/ev-escape-atlas) |
+| **TouBi 透壁** (`home-xray-lab`) | Interactive 3D residential hidden MEP (plumbing, wiring, load-bearing & waterproofing) X-ray lab | [Live Demo](https://toubi.hicuc.com/) · [GitHub](https://github.com/aicuc/home-xray-lab) |
+| **GuanGou 观构** (`dougong-3d-atlas`) | Interactive 3D classical Chinese timber *Dougong* interlocking bracket & structural load atlas | [Live Demo](https://guangou.hicuc.com/) · [GitHub](https://github.com/aicuc/dougong-3d-atlas) |
 
 ---
 

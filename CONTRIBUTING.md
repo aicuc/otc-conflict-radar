@@ -8,7 +8,7 @@ Thank you for helping prevent accidental household medication overdoses and dang
 
 You do not need local Git or JavaScript setup to contribute a new regional OTC medication or herbal-western compound:
 
-1. Open the live app ([中文](https://aicuc.github.io/otc-conflict-radar/) / [English](https://aicuc.github.io/otc-conflict-radar/?lang=en)) and click **`➕ 补充药品 / Add OTC`** in the top bar.
+1. Open the live app ([中文](https://bianyao.hicuc.com/) / [English](https://bianyao.hicuc.com/?lang=en)) and click **`➕ 补充药品 / Add OTC`** in the top bar.
 2. Enter the brand name, generic name, standard single-dose unit, check the active molecules, and fill in exact `mg` / `g` amounts from an official **NMPA package insert** or **FDA / EMA / PMDA Drug Facts** label.
 3. Click **`📝 Submit Pre-filled GitHub Issue`** (or **`🍴 Fork & Edit medications.js on GitHub`**) to submit your entry!
 

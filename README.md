@@ -4,7 +4,7 @@
 
 **Interactive Household OTC Medication Overlap, Hidden Ingredient & APAP Dose Conflict Radar**
 
-[🇺🇸 **English Documentation**](./README.en.md) · [🇨🇳 **简体中文**](./README.md) · [🚀 **在线体验 (中文)**](https://aicuc.github.io/otc-conflict-radar/) · [🌍 **Live Demo (English)**](https://aicuc.github.io/otc-conflict-radar/?lang=en) · [🧩 **Web Component 演示**](https://aicuc.github.io/otc-conflict-radar/examples/embed-demo.html)
+[🇺🇸 **English Documentation**](./README.en.md) · [🇨🇳 **简体中文**](./README.md) · [🚀 **在线体验 (中文)**](https://bianyao.hicuc.com/) · [🌍 **Live Demo (English)**](https://bianyao.hicuc.com/?lang=en) · [🧩 **Web Component 演示**](https://bianyao.hicuc.com/examples/embed-demo.html)
 
 [![GitHub Stars](https://img.shields.io/github/stars/aicuc/otc-conflict-radar?style=flat-square&logo=github&color=0f172a)](https://github.com/aicuc/otc-conflict-radar/stargazers)
 [![CI Status](https://img.shields.io/github/actions/workflow/status/aicuc/otc-conflict-radar/ci.yml?branch=main&style=flat-square&label=CI%20%26%20Pharmacology%20Tests)](https://github.com/aicuc/otc-conflict-radar/actions)
@@ -15,7 +15,7 @@
 
 <br />
 
-<a href="https://aicuc.github.io/otc-conflict-radar/">
+<a href="https://bianyao.hicuc.com/">
   <img src="./assets/preview.png" alt="辨药 BianYao — 家庭药箱混吃冲突与中成药隐形西药双部雷达" width="100%" />
 </a>
 
@@ -33,10 +33,10 @@
 
 每年流感季与酷暑季，无数家庭因药盒商品名五花八门而无意触发严重药物不良反应：
 
-1. [**`#感冒药混吃致急性肝衰竭#`**](https://aicuc.github.io/otc-conflict-radar/?tray=999-ganmaoling:3,vc-yinqiao:3,tylenol-er:3,bufferin-dn:3&lang=zh)：发烧嫌退得慢，冲泡“中成药” `999感冒灵` + `维C银翘片`，又吃西药 `泰诺林` + `日夜百服咛`（或海淘 `NyQuil` / `Theraflu`）——殊不知 4 盒药全部内含**对乙酰氨基酚 (APAP)**，24 小时累计高达 `4680 mg`，直接击穿 `4000 mg` 急性肝坏死红线！
-2. [**`#头孢配藿香正气水休克#`**](https://aicuc.github.io/otc-conflict-radar/?tray=cefixime:2,huoxiang-water:2&lang=zh) / [**`#牙痛吃甲硝唑配酒心巧克力#`**](https://aicuc.github.io/otc-conflict-radar/?tray=metronidazole:3,alcohol-food:1&lang=zh)：只知“头孢不喝酒”，忽略了**藿香正气水含 40%–50% 药用乙醇**（无醇版叫“藿香正气口服液”），也不知治智齿牙痛的**甲硝唑/奥硝唑**同样锁死乙醛脱氢酶引发致命双硫仑休克。
-3. [**`#中成药里居然含强效西药#`**](https://aicuc.github.io/otc-conflict-radar/?tray=xiaokewan:3,sulfonylurea-dm:2&lang=zh)：长辈在常规降糖西药之外私自加服“中药滋补” `消渴丸`，不知每 10 丸实藏 `2.5 mg` 强效西药**格列本脲**，导致夜间重度低血糖昏迷。
-4. [**`#降压降脂药配西柚汁中毒#`**](https://aicuc.github.io/otc-conflict-radar/?tray=atorvastatin:1,nifedipine:1,grapefruit:1&lang=zh)：早餐一杯西柚汁不可逆灭活肠道 `CYP3A4` 代谢酶长达 72 小时，令他汀与地平类降压药血药浓度暴增数倍。
+1. [**`#感冒药混吃致急性肝衰竭#`**](https://bianyao.hicuc.com/?tray=999-ganmaoling:3,vc-yinqiao:3,tylenol-er:3,bufferin-dn:3&lang=zh)：发烧嫌退得慢，冲泡“中成药” `999感冒灵` + `维C银翘片`，又吃西药 `泰诺林` + `日夜百服咛`（或海淘 `NyQuil` / `Theraflu`）——殊不知 4 盒药全部内含**对乙酰氨基酚 (APAP)**，24 小时累计高达 `4680 mg`，直接击穿 `4000 mg` 急性肝坏死红线！
+2. [**`#头孢配藿香正气水休克#`**](https://bianyao.hicuc.com/?tray=cefixime:2,huoxiang-water:2&lang=zh) / [**`#牙痛吃甲硝唑配酒心巧克力#`**](https://bianyao.hicuc.com/?tray=metronidazole:3,alcohol-food:1&lang=zh)：只知“头孢不喝酒”，忽略了**藿香正气水含 40%–50% 药用乙醇**（无醇版叫“藿香正气口服液”），也不知治智齿牙痛的**甲硝唑/奥硝唑**同样锁死乙醛脱氢酶引发致命双硫仑休克。
+3. [**`#中成药里居然含强效西药#`**](https://bianyao.hicuc.com/?tray=xiaokewan:3,sulfonylurea-dm:2&lang=zh)：长辈在常规降糖西药之外私自加服“中药滋补” `消渴丸`，不知每 10 丸实藏 `2.5 mg` 强效西药**格列本脲**，导致夜间重度低血糖昏迷。
+4. [**`#降压降脂药配西柚汁中毒#`**](https://bianyao.hicuc.com/?tray=atorvastatin:1,nifedipine:1,grapefruit:1&lang=zh)：早餐一杯西柚汁不可逆灭活肠道 `CYP3A4` 代谢酶长达 72 小时，令他汀与地平类降压药血药浓度暴增数倍。
 
 ---
 
@@ -88,7 +88,7 @@ npm test
 
 ```html
 <!-- 1. 直接作为 Web Component 嵌入网页 -->
-<script type="module" src="https://aicuc.github.io/otc-conflict-radar/src/lib/index.js"></script>
+<script type="module" src="https://bianyao.hicuc.com/src/lib/index.js"></script>
 
 <otc-conflict-radar
   items="999-ganmaoling:3,vc-yinqiao:3,tylenol-er:3"
@@ -115,11 +115,11 @@ console.log(report.gauges.apap.dailyDoseMg); // 3900 mg + Ethanol NAPQI synergy 
 
 | 项目名称 | 领域与核心视觉引擎 | 在线体验 & 源码仓库 |
 | :--- | :--- | :--- |
-| **辨药 BianYao** (`otc-conflict-radar`) | 家庭药箱混吃冲突、APAP 肝负荷与中成药隐形西药双部药理雷达 | [Live Demo](https://aicuc.github.io/otc-conflict-radar/) · [GitHub](https://github.com/aicuc/otc-conflict-radar) |
-| **观穴 GuanXue** (`3d-acupoint-atlas`) | 零依赖交互式人体经络与标准针灸穴位三维解剖图谱 | [Live Demo](https://aicuc.github.io/3d-acupoint-atlas/) · [GitHub](https://github.com/aicuc/3d-acupoint-atlas) |
-| **破门 PoMen** (`ev-escape-atlas`) | 新能源车断电机械应急开门位置、破窗点与黄金自救三维图谱 | [Live Demo](https://aicuc.github.io/ev-escape-atlas/) · [GitHub](https://github.com/aicuc/ev-escape-atlas) |
-| **透壁 TouBi** (`home-xray-lab`) | 家装隐蔽工程（水电管线/承重墙/防水层）三维透视实验室 | [Live Demo](https://aicuc.github.io/home-xray-lab/) · [GitHub](https://github.com/aicuc/home-xray-lab) |
-| **观构 GuanGou** (`dougong-3d-atlas`) | 中国古建筑木构斗拱榫卯层级拆解与力学传递三维图谱 | [Live Demo](https://aicuc.github.io/dougong-3d-atlas/) · [GitHub](https://github.com/aicuc/dougong-3d-atlas) |
+| **辨药 BianYao** (`otc-conflict-radar`) | 家庭药箱混吃冲突、APAP 肝负荷与中成药隐形西药双部药理雷达 | [Live Demo](https://bianyao.hicuc.com/) · [GitHub](https://github.com/aicuc/otc-conflict-radar) |
+| **观穴 GuanXue** (`3d-acupoint-atlas`) | 零依赖交互式人体经络与标准针灸穴位三维解剖图谱 | [Live Demo](https://xuewei.hicuc.com/) · [GitHub](https://github.com/aicuc/3d-acupoint-atlas) |
+| **破门 PoMen** (`ev-escape-atlas`) | 新能源车断电机械应急开门位置、破窗点与黄金自救三维图谱 | [Live Demo](https://pomen.hicuc.com/) · [GitHub](https://github.com/aicuc/ev-escape-atlas) |
+| **透壁 TouBi** (`home-xray-lab`) | 家装隐蔽工程（水电管线/承重墙/防水层）三维透视实验室 | [Live Demo](https://toubi.hicuc.com/) · [GitHub](https://github.com/aicuc/home-xray-lab) |
+| **观构 GuanGou** (`dougong-3d-atlas`) | 中国古建筑木构斗拱榫卯层级拆解与力学传递三维图谱 | [Live Demo](https://guangou.hicuc.com/) · [GitHub](https://github.com/aicuc/dougong-3d-atlas) |
 
 ---
 

@@ -9,7 +9,7 @@ labels: ["bug"]
 Describe what happened and what you expected.
 
 ### Shareable Tray URL (if applicable) / 复现核查深链
-Paste the URL from clicking **`🔗 分享链接 / Share Tray URL`** (e.g. `https://aicuc.github.io/otc-conflict-radar/?tray=...`):
+Paste the URL from clicking **`🔗 分享链接 / Share Tray URL`** (e.g. `https://bianyao.hicuc.com/?tray=...`):
 
 ### Environment / 运行环境
 - OS & Browser: 

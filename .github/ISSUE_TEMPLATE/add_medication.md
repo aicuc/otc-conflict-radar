@@ -14,7 +14,7 @@ labels: ["new-medication", "good first issue"]
 - **Recommended Daily Frequency**: e.g. `3x/day`
 
 ### 2. Active Ingredients per Single Dose / 单次剂量所含有效成分
-*(Tip: You can generate the exact JSON automatically using the **`➕ Add OTC / 补充药品`** button inside the [live app](https://aicuc.github.io/otc-conflict-radar/)!)*
+*(Tip: You can generate the exact JSON automatically using the **`➕ Add OTC / 补充药品`** button inside the [live app](https://bianyao.hicuc.com/)!)*
 
 ```json
 {

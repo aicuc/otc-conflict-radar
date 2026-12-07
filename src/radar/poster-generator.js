@@ -150,7 +150,7 @@ export function generateCabinetPosterSvg(bookmarkedIds = [], options = {}) {
   <!-- Footer Medical Disclaimer -->
   <line x1="64" y1="1124" x2="836" y2="1124" stroke="#e2e8f0" stroke-width="1.2"/>
   <text x="64" y="1152" font-size="12.5" font-weight="600" fill="#475569">⚕️ 药学声明：本警示贴依据国家药监局公开药品说明书整理，仅供家庭安全用药科普核对，不构成临床处方建议。</text>
-  <text x="64" y="1176" font-size="12.5" fill="#64748b">急症或慢病联用请务必咨询执业药师/医师 · 生成日期：${escXml(dateStr)} · 开源工具：aicuc.github.io/otc-conflict-radar</text>
+  <text x="64" y="1176" font-size="12.5" fill="#64748b">急症或慢病联用请务必咨询执业药师/医师 · 生成日期：${escXml(dateStr)} · 开源工具：bianyao.hicuc.com</text>
 </svg>`;
 
   return svg;

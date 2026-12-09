@@ -74,7 +74,7 @@ for (const htmlRel of ['index.html', 'examples/embed-demo.html']) {
     if (/<script[^>]+src=["']https?:\/\/(?!stats\.hicuc\.com\/sdk\.js)/i.test(html)) {
       errors.push(`${htmlRel} contains external CDN script dependency`);
     }
-    if (/<link[^>]+href=["']https?:\/\//i.test(html)) {
+    if (/<link(?![^>]*rel=["']canonical["'])[^>]+href=["']https?:\/\//i.test(html)) {
       errors.push(`${htmlRel} contains external CDN stylesheet/font dependency`);
     }
   } catch {

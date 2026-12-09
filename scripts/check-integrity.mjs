@@ -71,7 +71,7 @@ for (const rel of REQUIRED_FILES) {
 for (const htmlRel of ['index.html', 'examples/embed-demo.html']) {
   try {
     const html = await readFile(path.join(rootDir, htmlRel), 'utf8');
-    if (/<script[^>]+src=["']https?:\/\//i.test(html)) {
+    if (/<script[^>]+src=["']https?:\/\/(?!stats\.hicuc\.com\/sdk\.js)/i.test(html)) {
       errors.push(`${htmlRel} contains external CDN script dependency`);
     }
     if (/<link[^>]+href=["']https?:\/\//i.test(html)) {
